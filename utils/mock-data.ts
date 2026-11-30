@@ -210,3 +210,26 @@ export const guardSettings: GuardSettings = {
 
 /** Group names offered as suggestions when creating a group. */
 export const groupSuggestions = ['Socials', 'Video', 'News', 'Shopping', 'Gaming', 'Work'];
+
+// Settings page
+
+export type ThemeKey = 'dark' | 'light' | 'system';
+
+export const themeOptions: { value: ThemeKey; label: string }[] = [
+  { value: 'dark', label: 'Dark' },
+  { value: 'light', label: 'Light' },
+  { value: 'system', label: 'Match system' },
+];
+
+export interface AppSettings {
+  trackingEnabled: boolean;
+  theme: ThemeKey;
+  /** Domains that are never tracked. */
+  excludedSites: string[];
+}
+
+export const appSettings: AppSettings = {
+  trackingEnabled: true,
+  theme: 'dark',
+  excludedSites: ['gmail.com', 'github.com'],
+};

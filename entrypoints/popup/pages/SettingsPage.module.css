@@ -1,0 +1,79 @@
+.page {
+  padding-bottom: 15px;
+}
+
+.content {
+  margin: 3px 14px 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 1px 0 0;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted-color);
+}
+
+.trackingCard {
+  padding-bottom: 11px;
+  margin-top: 13px;
+}
+
+.card {
+  margin-top: 12px;
+}
+
+.themeSelect {
+  margin-top: 7px;
+}
+
+.addRow {
+  display: grid;
+  grid-template-columns: 1fr 72px;
+  column-gap: 6px;
+  margin-top: 7px;
+}
+
+.addButton {
+  width: 72px;
+  padding: 0;
+}
+
+.error {
+  margin: 4px 0 0;
+  font-size: 10px;
+  color: var(--danger-text-color);
+}
+
+.empty {
+  margin: 12px 0 2px;
+  font-size: 11px;
+  color: var(--muted-color);
+}
+
+.list {
+  margin: 12px 0 -5px;
+  padding: 0;
+  list-style: none;
+}
+
+/* Rows are 36px, 47px apart, with a divider centred in the gap. */
+.list > li + li {
+  margin-top: 11px;
+  position: relative;
+}
+
+.list > li + li::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--neutral-color);
+}

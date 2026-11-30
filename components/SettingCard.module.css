@@ -59,3 +59,8 @@
   font-weight: 400;
   color: var(--muted-color);
 }
+
+/* Toggle centred on a 60px title-plus-description card (Settings "Enable tracking"). */
+.controlCenter {
+  top: 10px;
+}
