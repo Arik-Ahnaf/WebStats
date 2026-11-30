@@ -1,13 +1,13 @@
 # Packaging
 
-Nothing is packaged yet. The commands below are **Planned** and use WXT's built-in `zip` command. Distribution channels are an **open decision**.
+Packages are built with WXT's built-in `zip` command. Distribution channels are an **open decision**.
 
 ## Formats
 
 | Target | Format | Tool | Status |
 |---|---|---|---|
-| Chromium (Chrome, Edge, Brave, ...) | `.zip` of the MV3 build | `wxt zip` | Planned |
-| Firefox | `.zip` of the MV3 build, plus a sources `.zip` for AMO review | `wxt zip -b firefox --mv3` | Planned |
+| Chromium (Chrome, Edge, Brave, ...) | `.zip` of the MV3 build | `wxt zip` | Working |
+| Firefox | `.zip` of the MV3 build, plus a sources `.zip` for AMO review | `wxt zip -b firefox --mv3` | Working |
 | Store listings | Chrome Web Store, Firefox Add-ons (AMO), Microsoft Edge Add-ons | Store dashboards | Undecided |
 
 ## Before You Package

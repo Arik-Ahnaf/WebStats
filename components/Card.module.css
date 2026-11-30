@@ -1,0 +1,20 @@
+.card {
+  position: relative;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--surface-color);
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--fg-color);
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted-color);
+}

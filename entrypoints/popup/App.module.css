@@ -1,0 +1,20 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  height: 500px;
+  overflow: hidden;
+  background: var(--bg-color);
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.content::-webkit-scrollbar {
+  display: none;
+}

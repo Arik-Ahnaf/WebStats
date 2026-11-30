@@ -1,6 +1,6 @@
 # Build
 
-The repository has no code yet. Every command below is **Planned**: it works once the WXT project is scaffolded and the matching `package.json` scripts exist. Replace this note once they are verified.
+Commands below work unless marked planned. Lint, format and E2E scripts do not exist yet.
 
 ## Prerequisites
 
@@ -22,8 +22,6 @@ git clone https://github.com/Arik-Ahnaf/WebStats && cd WebStats
 npm install
 ```
 
-Planned scaffold (one-time, for the first implementation): `npx wxt@latest init . --template react --pm npm`.
-
 No environment variables or secrets are needed to build or run.
 
 **Firefox must be MV3.** WXT builds Firefox as MV2 by default. Set `manifestVersion: 3` in `wxt.config.ts` (or pass `--mv3`) so both targets share one manifest version, and set `browser_specific_settings.gecko.id` for Firefox.
@@ -44,8 +42,8 @@ The popup is the `popup` entrypoint; the full-page dashboard is an extension pag
 | Type check | `npm run compile` (`tsc --noEmit`) |
 | Lint | `npm run lint` (ESLint, planned) |
 | Format | `npm run format:check` (Prettier, planned) |
-| Unit tests | `npm test` (Vitest with `WxtVitest()` plugin, fake browser APIs, and `fake-indexeddb`) |
-| E2E tests | `npm run test:e2e` (Playwright, loads `.output/chrome-mv3` unpacked in Chromium; build first) |
+| Unit tests | `npm test` (Vitest; add the `WxtVitest()` plugin, fake browser APIs, and `fake-indexeddb` when tests need them) |
+| E2E tests | `npm run test:e2e` (Playwright, loads `.output/chrome-mv3` unpacked in Chromium; build first; planned) |
 
 Use fake timers and an injectable clock in unit tests for tracking, inactivity, daily reset, and timezone cases. Playwright cannot load extensions in Firefox, so Firefox coverage is unit tests plus manual checks with `npm run dev:firefox`.
 

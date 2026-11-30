@@ -1,0 +1,31 @@
+.chart {
+  width: 248px;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4.4px;
+  height: 39px;
+}
+
+.bar {
+  flex: none;
+  width: 6px;
+  border-radius: 2px;
+  background: var(--primary-color);
+  transition: opacity 0.15s;
+}
+
+.bar:hover {
+  opacity: 0.75;
+}
+
+.labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 9px;
+  font-weight: 400;
+  color: var(--muted-color);
+}

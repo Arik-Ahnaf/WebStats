@@ -1,0 +1,27 @@
+.row {
+  height: 49px;
+  padding: 8px 12px 0;
+  border-radius: 8px;
+  background: var(--surface-color);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 1fr 50px;
+  margin-bottom: 8px;
+  height: 17px;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.time {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+}

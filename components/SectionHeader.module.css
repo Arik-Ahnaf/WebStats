@@ -1,0 +1,27 @@
+.row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--fg-color);
+}
+
+.action {
+  margin: 3px 5px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--primary-color);
+  cursor: pointer;
+}
+
+.action:hover {
+  text-decoration: underline;
+}

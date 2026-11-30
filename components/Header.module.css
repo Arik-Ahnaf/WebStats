@@ -1,0 +1,25 @@
+.header {
+  display: flex;
+  align-items: flex-start;
+  height: 50px;
+  padding: 12px 14px 0;
+}
+
+.logo {
+  display: block;
+  flex: none;
+}
+
+.wordmark {
+  margin: 2px 0 0 8px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--fg-color);
+}
+
+.right {
+  margin: 6px 0 0 auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted-color);
+}

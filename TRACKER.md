@@ -18,3 +18,9 @@
 - **Files:** AGENTS.md, BUILD.md, PACKAGING.md, TRACKER.md, CLAUDE.md
 - **Verified:** Documentation only; build and packaging commands not run.
 - **Limitations:** Store distribution channels undecided. Figma file contents not reviewed (API rate limit), so screen details are not recorded.
+
+## 2026-11-30 07:40 UTC — Popup Home and Analytics UI (mock data)
+- **What:** Built the 300×500 toolbar popup from the FigCraft design: Home (today's total, hourly bars, top websites, Attention Guard strip) and Analytics (range dropdown, donut of time per site, 4-period trend line, most-visited bar list, "View data" button), a shared bottom nav, and placeholder Guard, Settings and dashboard screens. All data is mock data in `utils/mock-data.ts`; no tracking or storage code yet. Design tokens and icons were read from the FigCraft file through the owner's local `figcraft` MCP server.
+- **Files:** components/, assets/icons/, styles/global.css, entrypoints/popup/, entrypoints/dashboard/, utils/format.ts, utils/mock-data.ts, wxt.config.ts, public/icon/
+- **Verified:** `npm run compile` clean; `npm test` 6/6 pass; Chrome and Firefox MV3 builds and zips succeed; loaded the unpacked Chrome build in Playwright Chromium, checked element positions against the design coordinates, tab switching, range dropdown, and that "View data" opens dashboard.html with no console errors.
+- **Limitations:** Firefox build not run in a real Firefox. The Analytics screen (766px in the design) scrolls inside the 500px popup with the bottom nav pinned. Guard, Settings and the full-page dashboard are placeholders.

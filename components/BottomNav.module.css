@@ -1,0 +1,53 @@
+.nav {
+  display: grid;
+  grid-template-columns: repeat(4, 67px);
+  justify-content: center;
+  flex: none;
+  height: 57px;
+  margin: 0 14px;
+  border-top: 1px solid var(--neutral-color);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 26px;
+  border-radius: 7px;
+  transition: background-color 0.15s;
+}
+
+.pill img {
+  display: block;
+}
+
+.label {
+  margin-top: 3px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted-color);
+}
+
+.item:hover .pill {
+  background: rgba(35, 86, 108, 0.5);
+}
+
+.active .pill,
+.active:hover .pill {
+  background: var(--nav-active-color);
+}
+
+.active .label {
+  color: var(--primary-color);
+}

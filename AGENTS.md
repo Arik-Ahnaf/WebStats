@@ -2,7 +2,7 @@
 
 ## General Description
 
-WebStats is a privacy-focused, cross-browser extension that measures how much time the user spends on each website and turns it into detailed usage analytics. It includes an optional blocker, **Attention Guard**, that restricts access to sites once their configurable daily time limits are used up. All data stays on the user's device: there is no account, no server, no sync, and no telemetry. The extension has two UIs: a compact toolbar popup and a full-page dashboard, both following the Figma designs.
+WebStats is a privacy-focused, cross-browser extension that measures how much time the user spends on each website and turns it into detailed usage analytics. It includes an optional blocker, **Attention Guard**, that restricts access to sites once their configurable daily time limits are used up. All data stays on the user's device: there is no account, no server, no sync, and no telemetry. The extension has two UIs: a compact toolbar popup and a full-page dashboard, both following the FigCraft design.
 
 ## Target OS / Browser
 
@@ -14,19 +14,20 @@ WebStats is a privacy-focused, cross-browser extension that measures how much ti
 
 ## Tech Stack
 
-The repository is empty; versions below are recommendations until `package.json` exists.
+Versions marked (planned) are not installed yet; the rest are in `package.json`.
 
 | Area | Choice | Version |
 |---|---|---|
-| Language | TypeScript (strict) | 5.x (planned) |
-| Extension framework | WXT | latest 0.x (planned) |
-| UI | React + Vite (bundled by WXT) | React 19 (planned) |
-| Charts | Apache ECharts (`echarts`, tree-shaken imports) | latest (planned) |
+| Language | TypeScript (strict) | 5.x |
+| Extension framework | WXT (`@wxt-dev/module-react`) | 0.21 |
+| UI | React + Vite (bundled by WXT), CSS modules | React 19 |
+| Font | DM Sans, bundled locally via `@fontsource/dm-sans` | 5.x |
+| Charts | Apache ECharts (`echarts`, tree-shaken imports, SVG renderer) | 6.x |
 | Historical data | IndexedDB (via a thin wrapper such as `idb`) | (planned) |
 | Settings and guard state | `browser.storage.local` (via WXT `storage`) | |
 | Package manager | npm | bundled with Node.js |
 | Runtime for tooling | Node.js | 20 LTS or newer |
-| Unit tests | Vitest + WXT fake browser (`wxt/testing`) + `fake-indexeddb` | (planned) |
+| Unit tests | Vitest; WXT fake browser (`wxt/testing`) + `fake-indexeddb` (planned) | Vitest 3 |
 | E2E tests | Playwright (Chromium, unpacked extension) | (planned) |
 
 Key browser APIs: `tabs`, `windows` (focus), `idle` (inactivity), `alarms` (daily reset and periodic flush), `storage`, and content scripts for the guard overlay.
@@ -85,7 +86,8 @@ Key browser APIs: `tabs`, `windows` (focus), `idle` (inactivity), `alarms` (dail
 | Resource | Link | Use it for |
 |---|---|---|
 | Repository | https://github.com/Arik-Ahnaf/WebStats | Source, issues, pull requests |
-| Design | https://www.figma.com/design/YwJf5xDQbGDrxAbVL4dXYu/WebStats?node-id=0-1&p=f&t=fpyJe2QvAlU1FBnm-0 | Popup and dashboard layouts and assets; the design is the source of truth for visuals |
+| Design (FigCraft) | `WebStats.figcraft`, open in the FigCraft app on the owner's computer; read it through the `figcraft` MCP server configured in `figcraft.mcp.json` in the owner's local checkout (not in the repo) | Popup and dashboard layouts and assets; the design is the source of truth for visuals |
+| Figma copy | https://www.figma.com/design/YwJf5xDQbGDrxAbVL4dXYu/WebStats?node-id=0-1&p=f&t=fpyJe2QvAlU1FBnm-0 | Not the source of truth; the owner's Figma plan hits its MCP tool-call limit |
 
 ## Rules for These Documents
 
