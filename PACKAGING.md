@@ -23,7 +23,7 @@ npm run zip         # wxt zip
 npm run zip:firefox # wxt zip -b firefox --mv3
 ```
 
-Output in `.output/`: `<name>-<version>-chrome.zip`, `<name>-<version>-firefox.zip`, and `<name>-<version>-sources.zip` (AMO requires source code because the bundle is minified).
+Output in `dist/`: `<name>-<version>-chrome.zip`, `<name>-<version>-firefox.zip`, and `<name>-<version>-sources.zip` (AMO requires source code because the bundle is minified).
 
 ## Signing
 

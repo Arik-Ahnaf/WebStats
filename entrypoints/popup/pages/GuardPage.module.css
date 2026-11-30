@@ -1,0 +1,122 @@
+.page {
+  padding-bottom: 25px;
+}
+
+.content {
+  margin: 3px 14px 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.subtitle {
+  margin: 1px 0 0;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted-color);
+}
+
+.enableCard {
+  margin-top: 13px;
+  padding-bottom: 14px;
+}
+
+.sharedCard {
+  margin-top: 12px;
+  padding-bottom: 6px;
+}
+
+.groupForm {
+  display: grid;
+  grid-template-columns: 166px 74px;
+  column-gap: 8px;
+  row-gap: 3px;
+  margin-top: 9px;
+}
+
+.addGroup {
+  width: 94px;
+  margin-top: 6px;
+}
+
+.addCard {
+  margin-top: 12px;
+  padding-bottom: 14px;
+}
+
+.domainLabel {
+  margin: 3px 0 2px;
+}
+
+.error {
+  margin: 4px 0 0;
+  font-size: 10px;
+  color: var(--danger-text-color);
+}
+
+.minutesLabel {
+  margin: 11px 0 3px;
+}
+
+.addRow {
+  display: grid;
+  grid-template-columns: 118px 122px;
+  column-gap: 8px;
+  row-gap: 3px;
+  margin-top: 9px;
+}
+
+.assignLabel {
+  grid-column: 2;
+}
+
+.addSite {
+  grid-column: 1;
+  width: 118px;
+}
+
+.listHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-top: 15px;
+}
+
+.listTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.listCount {
+  margin: 4px 2px 0 0;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--muted-color);
+}
+
+.empty {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: var(--muted-color);
+}
+
+.sectionLabel {
+  margin: 8px 0 5px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--secondary-color);
+}
+
+.groupsLabel {
+  margin: 15px 0 6px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}

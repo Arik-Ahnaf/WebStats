@@ -1,0 +1,36 @@
+.toggle {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--neutral-color);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.on {
+  background: var(--primary-color);
+}
+
+.thumb {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--fg-color);
+  transition: left 0.15s;
+}
+
+.on .thumb {
+  left: 16px;
+}
+
+.toggle:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
