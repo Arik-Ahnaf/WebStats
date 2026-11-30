@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { FieldLabel } from '@/components/FieldLabel';
 import { GroupCard } from '@/components/GroupCard';
+import { GuardModePicker } from '@/components/GuardModePicker';
 import { Header } from '@/components/Header';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Select } from '@/components/Select';
@@ -8,7 +9,7 @@ import { SettingCard, SettingRow } from '@/components/SettingCard';
 import { TextInput } from '@/components/TextInput';
 import { Toggle } from '@/components/Toggle';
 import { WebsiteLimitCard } from '@/components/WebsiteLimitCard';
-import { minuteOptions, normalizeDomain } from '@/utils/limits';
+import { effectiveLimit, minuteOptions, normalizeDomain } from '@/utils/limits';
 import { groupSuggestions, guardSettings, type GuardSettings } from '@/utils/mock-data';
 import styles from './GuardPage.module.css';
 
@@ -51,10 +52,14 @@ export function GuardPage() {
       return;
     }
     update({
-      sites: [...sites, { domain: normalized, minutes: Number(siteMinutes), groupId: siteGroup || null }],
+      sites: [
+        ...sites,
+        { domain: normalized, minutes: siteMinutes === '' ? null : Number(siteMinutes), groupId: siteGroup || null },
+      ],
     });
     setDomain('');
     setSiteGroup('');
+    setSiteMinutes('30');
     setDomainError(false);
   }
 
@@ -63,14 +68,13 @@ export function GuardPage() {
 
   const renderSite = (site: GuardSettings['sites'][number]) => {
     const group = site.groupId ? groupById.get(site.groupId) : undefined;
-    const groupApplies = group && group.enabled && sharedLimitsEnabled;
     return (
       <WebsiteLimitCard
         key={site.domain}
         domain={site.domain}
         minutes={site.minutes}
         groupName={group?.name}
-        groupMinutes={groupApplies ? group.minutes : undefined}
+        limit={effectiveLimit(site.minutes, group, sharedLimitsEnabled)}
         onSave={(minutes) =>
           update({ sites: sites.map((s) => (s.domain === site.domain ? { ...s, minutes } : s)) })
         }
@@ -94,7 +98,9 @@ export function GuardPage() {
           control={
             <Toggle checked={settings.enabled} onChange={(enabled) => update({ enabled })} aria-label="Enable guard" />
           }
-        />
+        >
+          <GuardModePicker value={settings.mode} disabled={!settings.enabled} onChange={(mode) => update({ mode })} />
+        </SettingCard>
 
         <SettingCard className={styles.sharedCard} title="Shared limits">
           <SettingRow
@@ -165,9 +171,15 @@ export function GuardPage() {
             </p>
           )}
           <FieldLabel htmlFor={`${ids}-site-minutes`} className={styles.minutesLabel}>
-            Individual minutes (when not in a group)
+            Individual minutes (overrides group limit)
           </FieldLabel>
-          <Select id={`${ids}-site-minutes`} value={siteMinutes} options={minuteOptions()} onChange={setSiteMinutes} />
+          <Select
+            id={`${ids}-site-minutes`}
+            value={siteMinutes}
+            options={minuteOptions()}
+            placeholder={siteGroup ? 'Group limit' : undefined}
+            onChange={setSiteMinutes}
+          />
           <div className={styles.addRow}>
             <FieldLabel htmlFor={`${ids}-site-group`} className={styles.assignLabel}>
               Assign to group
@@ -180,7 +192,11 @@ export function GuardPage() {
               value={siteGroup}
               placeholder="Groups"
               options={groupOptions}
-              onChange={setSiteGroup}
+              onChange={(groupId) => {
+                setSiteGroup(groupId);
+                // Without a group the site needs its own limit.
+                if (!groupId && siteMinutes === '') setSiteMinutes('30');
+              }}
             />
           </div>
         </SettingCard>

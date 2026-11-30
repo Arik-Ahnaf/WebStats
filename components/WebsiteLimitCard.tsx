@@ -5,37 +5,31 @@ import { SecondaryButton } from './SecondaryButton';
 import { Select } from './Select';
 import { SiteAvatar } from './SiteAvatar';
 import { TextButton } from './TextButton';
-import { formatLimit, minuteOptions } from '@/utils/limits';
+import { formatLimit, minuteOptions, type EffectiveLimit } from '@/utils/limits';
 import styles from './WebsiteLimitCard.module.css';
 
 interface WebsiteLimitCardProps {
   domain: string;
-  /** The site's own daily limit in minutes. */
-  minutes: number;
+  /** The site's own daily limit in minutes, or null to use its group's limit. */
+  minutes: number | null;
   /** Name of the group the site belongs to, if any. */
   groupName?: string;
-  /** Group limit in minutes, when a group limit applies to this site. */
-  groupMinutes?: number;
-  onSave: (minutes: number) => void;
+  /** The limit that actually applies, after the individual-over-group rule. */
+  limit: EffectiveLimit;
+  onSave: (minutes: number | null) => void;
   onRemove: () => void;
 }
 
-/** One website with its limit, an editable minutes field, and Remove / Save actions. */
-export function WebsiteLimitCard({
-  domain,
-  minutes,
-  groupName,
-  groupMinutes,
-  onSave,
-  onRemove,
-}: WebsiteLimitCardProps) {
-  const fieldId = useId();
-  const [draft, setDraft] = useState(String(minutes));
-  useEffect(() => setDraft(String(minutes)), [minutes]);
+const toDraft = (minutes: number | null) => (minutes === null ? '' : String(minutes));
 
-  const groupApplies = groupName !== undefined && groupMinutes !== undefined;
-  const description = groupName ? `Group: ${groupName} · Group limit` : 'Individual limit';
-  const chipMinutes = groupApplies ? groupMinutes : minutes;
+/** One website with its limit, an editable minutes field, and Remove / Save actions. */
+export function WebsiteLimitCard({ domain, minutes, groupName, limit, onSave, onRemove }: WebsiteLimitCardProps) {
+  const fieldId = useId();
+  const [draft, setDraft] = useState(toDraft(minutes));
+  useEffect(() => setDraft(toDraft(minutes)), [minutes]);
+
+  const sourceLabel = limit.source === 'group' ? 'Group limit' : limit.source === 'individual' ? 'Individual limit' : 'No limit';
+  const description = groupName ? `Group: ${groupName} · ${sourceLabel}` : sourceLabel;
 
   return (
     <article className={styles.card}>
@@ -47,21 +41,25 @@ export function WebsiteLimitCard({
           </span>
           <span className={styles.description}>{description}</span>
         </div>
-        <LimitChip label={formatLimit(chipMinutes)} />
+        <LimitChip label={limit.minutes === null ? 'Off' : formatLimit(limit.minutes)} muted={limit.minutes === null} />
       </div>
 
       <FieldLabel htmlFor={fieldId} className={styles.label}>
-        {groupName ? 'Individual minutes (group limit applies)' : 'Individual minutes'}
+        {groupName ? 'Individual minutes (overrides group limit)' : 'Individual minutes'}
       </FieldLabel>
-      <Select id={fieldId} value={draft} options={minuteOptions(minutes)} onChange={setDraft} />
+      <Select
+        id={fieldId}
+        value={draft}
+        options={minuteOptions(minutes ?? undefined)}
+        placeholder={groupName ? 'Group limit' : undefined}
+        onChange={setDraft}
+      />
 
       <div className={styles.actions}>
         <TextButton tone="danger" onClick={onRemove}>
           Remove
         </TextButton>
-        <SecondaryButton onClick={() => onSave(Number(draft))}>
-          Save limit
-        </SecondaryButton>
+        <SecondaryButton onClick={() => onSave(draft === '' ? null : Number(draft))}>Save limit</SecondaryButton>
       </div>
     </article>
   );

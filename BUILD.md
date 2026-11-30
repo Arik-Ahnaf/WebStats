@@ -43,7 +43,7 @@ The popup is the `popup` entrypoint; the full-page dashboard is an extension pag
 | Lint | `npm run lint` (ESLint, planned) |
 | Format | `npm run format:check` (Prettier, planned) |
 | Unit tests | `npm test` (Vitest; add the `WxtVitest()` plugin, fake browser APIs, and `fake-indexeddb` when tests need them) |
-| E2E tests | `npm run test:e2e` (Playwright, loads `.output/chrome-mv3` unpacked in Chromium; build first; planned) |
+| E2E tests | `npm run test:e2e` (Playwright, loads `dist/chrome-mv3` unpacked in Chromium; build first; planned) |
 
 Use fake timers and an injectable clock in unit tests for tracking, inactivity, daily reset, and timezone cases. Playwright cannot load extensions in Firefox, so Firefox coverage is unit tests plus manual checks with `npm run dev:firefox`.
 
@@ -54,6 +54,6 @@ npm run build         # Chromium
 npm run build:firefox # Firefox (wxt build -b firefox --mv3)
 ```
 
-Output: `.output/chrome-mv3/` and `.output/firefox-mv3/` (unpacked extensions, loadable via `chrome://extensions` "Load unpacked" or Firefox `about:debugging`).
+Output: `dist/chrome-mv3/` and `dist/firefox-mv3/` (unpacked extensions, loadable via `chrome://extensions` "Load unpacked" or Firefox `about:debugging`).
 
 For zips, store submissions, and releases, see [PACKAGING.md](PACKAGING.md).

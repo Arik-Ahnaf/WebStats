@@ -1,0 +1,46 @@
+.wrap {
+  margin-top: 10px;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 8px;
+}
+
+.option {
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--muted-color);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--bg-color);
+  cursor: pointer;
+  transition: background-color 0.15s, filter 0.15s;
+}
+
+.option:hover {
+  filter: brightness(1.06);
+}
+
+.light {
+  background: var(--fg-color);
+}
+
+.aggressive {
+  background: var(--error-color);
+}
+
+.option:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.help {
+  margin: 8px 0 0;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted-color);
+}

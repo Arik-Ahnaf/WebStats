@@ -3,6 +3,8 @@ import { defineConfig } from 'wxt';
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   modules: ['@wxt-dev/module-react'],
+  // Builds and zips go to dist/ (WXT's default is .output/).
+  outDir: 'dist',
   // WXT builds Firefox as MV2 by default; both targets ship as MV3.
   manifestVersion: 3,
   manifest: ({ browser }) => ({

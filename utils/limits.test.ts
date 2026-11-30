@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatLimit, minuteOptions, normalizeDomain } from './limits';
+import { effectiveLimit, formatLimit, minuteOptions, normalizeDomain } from './limits';
 
 describe('normalizeDomain', () => {
   it('strips scheme, www, path, port and case', () => {
@@ -30,5 +30,24 @@ describe('formatLimit', () => {
     expect(formatLimit(60)).toBe('60m');
     expect(formatLimit(30)).toBe('30m');
     expect(formatLimit(120)).toBe('120m');
+  });
+});
+
+describe('effectiveLimit', () => {
+  const socials = { minutes: 60, enabled: true };
+
+  it('lets an individual limit override the group limit', () => {
+    expect(effectiveLimit(30, socials, true)).toEqual({ minutes: 30, source: 'individual' });
+    expect(effectiveLimit(90, socials, true)).toEqual({ minutes: 90, source: 'individual' });
+  });
+
+  it('falls back to the group limit when there is no individual limit', () => {
+    expect(effectiveLimit(null, socials, true)).toEqual({ minutes: 60, source: 'group' });
+  });
+
+  it('ignores a group limit that is turned off', () => {
+    expect(effectiveLimit(null, { minutes: 60, enabled: false }, true)).toEqual({ minutes: null, source: null });
+    expect(effectiveLimit(null, socials, false)).toEqual({ minutes: null, source: null });
+    expect(effectiveLimit(null, undefined, true)).toEqual({ minutes: null, source: null });
   });
 });

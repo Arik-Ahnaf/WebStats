@@ -45,7 +45,7 @@ Key browser APIs: `tabs`, `windows` (focus), `idle` (inactivity), `alarms` (dail
 - Aggregate by the configured daily reset time and the user's local timezone; ranges must stay correct across DST changes and timezone changes.
 
 **Attention Guard**
-- Supports individual per-site daily limits and shared limits across a group of sites. Both apply independently: a site is blocked when any limit that covers it is exhausted.
+- Supports individual per-site daily limits and shared limits across a group of sites. A site's individual limit overrides its group's limit; a site in a group with no individual limit uses the group's shared limit (only while shared limits and that group are on). See `effectiveLimit` in `utils/limits.ts`.
 - Light Guard: full-screen overlay that can be dismissed once per day per block.
 - Aggressive Guard: blocking overlay with no dismissal option.
 - Changes to limits take effect starting the next day; today's limits stay as they were at the last reset.
@@ -61,7 +61,7 @@ Key browser APIs: `tabs`, `windows` (focus), `idle` (inactivity), `alarms` (dail
 - Active-tab tracking, tab switching, and window focus changes.
 - Inactivity detection, pause and resume, and session recovery after suspend or restart.
 - Domain grouping across subdomains and URLs.
-- Individual and shared limit math, including overlapping limits.
+- Individual and shared limit math, including an individual limit overriding a group limit.
 - Light Guard dismissal and Aggressive Guard enforcement.
 - Daily resets, custom reset times, browser restarts, and next-day limit changes.
 - Analytics aggregation across date ranges and timezones.

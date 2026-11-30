@@ -183,13 +183,14 @@ export interface GuardGroup {
 
 export interface GuardSite {
   domain: string;
-  /** Individual daily limit in minutes. */
-  minutes: number;
+  /** Individual daily limit in minutes. It overrides the group limit; null uses the group's. */
+  minutes: number | null;
   groupId: string | null;
 }
 
 export interface GuardSettings {
   enabled: boolean;
+  mode: 'light' | 'aggressive';
   sharedLimitsEnabled: boolean;
   groups: GuardGroup[];
   sites: GuardSite[];
@@ -197,11 +198,13 @@ export interface GuardSettings {
 
 export const guardSettings: GuardSettings = {
   enabled: true,
+  mode: 'light',
   sharedLimitsEnabled: true,
   groups: [{ id: 'socials', name: 'Socials', minutes: 60, enabled: true }],
   sites: [
     { domain: 'instagram.com', minutes: 30, groupId: null },
-    { domain: 'facebook.com', minutes: 30, groupId: 'socials' },
+    { domain: 'facebook.com', minutes: null, groupId: 'socials' },
+    { domain: 'x.com', minutes: 20, groupId: 'socials' },
   ],
 };
 

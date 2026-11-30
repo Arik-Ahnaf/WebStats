@@ -26,3 +26,24 @@ export function normalizeDomain(input: string): string | null {
   const label = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?';
   return new RegExp(`^(?:${label}\\.)+[a-z]{2,63}$`).test(s) ? s : null;
 }
+
+export interface EffectiveLimit {
+  /** Daily limit in minutes, or null when no limit applies. */
+  minutes: number | null;
+  source: 'individual' | 'group' | null;
+}
+
+/**
+ * The limit that applies to one site. An individual limit always wins; a
+ * site with no individual limit falls back to its group's shared limit,
+ * which applies only while shared limits and that group are both on.
+ */
+export function effectiveLimit(
+  individualMinutes: number | null,
+  group: { minutes: number; enabled: boolean } | undefined,
+  sharedLimitsEnabled: boolean,
+): EffectiveLimit {
+  if (individualMinutes !== null) return { minutes: individualMinutes, source: 'individual' };
+  if (group && group.enabled && sharedLimitsEnabled) return { minutes: group.minutes, source: 'group' };
+  return { minutes: null, source: null };
+}
