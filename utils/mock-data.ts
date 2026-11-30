@@ -173,3 +173,37 @@ export const analyticsData: Record<RangeKey, AnalyticsData> = {
     ],
   },
 };
+
+export interface GuardGroup {
+  id: string;
+  name: string;
+  minutes: number;
+  enabled: boolean;
+}
+
+export interface GuardSite {
+  domain: string;
+  /** Individual daily limit in minutes. */
+  minutes: number;
+  groupId: string | null;
+}
+
+export interface GuardSettings {
+  enabled: boolean;
+  sharedLimitsEnabled: boolean;
+  groups: GuardGroup[];
+  sites: GuardSite[];
+}
+
+export const guardSettings: GuardSettings = {
+  enabled: true,
+  sharedLimitsEnabled: true,
+  groups: [{ id: 'socials', name: 'Socials', minutes: 60, enabled: true }],
+  sites: [
+    { domain: 'instagram.com', minutes: 30, groupId: null },
+    { domain: 'facebook.com', minutes: 30, groupId: 'socials' },
+  ],
+};
+
+/** Group names offered as suggestions when creating a group. */
+export const groupSuggestions = ['Socials', 'Video', 'News', 'Shopping', 'Gaming', 'Work'];

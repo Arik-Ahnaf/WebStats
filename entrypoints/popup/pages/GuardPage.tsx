@@ -1,0 +1,230 @@
+import { useId, useState } from 'react';
+import { FieldLabel } from '@/components/FieldLabel';
+import { GroupCard } from '@/components/GroupCard';
+import { Header } from '@/components/Header';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { Select } from '@/components/Select';
+import { SettingCard, SettingRow } from '@/components/SettingCard';
+import { TextInput } from '@/components/TextInput';
+import { Toggle } from '@/components/Toggle';
+import { WebsiteLimitCard } from '@/components/WebsiteLimitCard';
+import { minuteOptions, normalizeDomain } from '@/utils/limits';
+import { groupSuggestions, guardSettings, type GuardSettings } from '@/utils/mock-data';
+import styles from './GuardPage.module.css';
+
+/**
+ * Attention Guard settings. UI only: changes live in component state and
+ * reset when the popup closes, until storage is wired up.
+ */
+export function GuardPage() {
+  const ids = useId();
+  const [settings, setSettings] = useState<GuardSettings>(guardSettings);
+  const { groups, sites, sharedLimitsEnabled } = settings;
+
+  const [groupName, setGroupName] = useState('');
+  const [groupMinutes, setGroupMinutes] = useState('60');
+  const [groupError, setGroupError] = useState(false);
+
+  const [domain, setDomain] = useState('');
+  const [siteMinutes, setSiteMinutes] = useState('30');
+  const [siteGroup, setSiteGroup] = useState('');
+  const [domainError, setDomainError] = useState(false);
+
+  const update = (patch: Partial<GuardSettings>) => setSettings((s) => ({ ...s, ...patch }));
+
+  function addGroup() {
+    const name = groupName.trim();
+    if (!name || groups.some((g) => g.name.toLowerCase() === name.toLowerCase())) {
+      setGroupError(true);
+      return;
+    }
+    const id = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now()}`;
+    update({ groups: [...groups, { id, name, minutes: Number(groupMinutes), enabled: true }] });
+    setGroupName('');
+    setGroupError(false);
+  }
+
+  function addWebsite() {
+    const normalized = normalizeDomain(domain);
+    if (!normalized || sites.some((s) => s.domain === normalized)) {
+      setDomainError(true);
+      return;
+    }
+    update({
+      sites: [...sites, { domain: normalized, minutes: Number(siteMinutes), groupId: siteGroup || null }],
+    });
+    setDomain('');
+    setSiteGroup('');
+    setDomainError(false);
+  }
+
+  const groupById = new Map(groups.map((g) => [g.id, g]));
+  const groupOptions = groups.map((g) => ({ value: g.id, label: g.name }));
+
+  const renderSite = (site: GuardSettings['sites'][number]) => {
+    const group = site.groupId ? groupById.get(site.groupId) : undefined;
+    const groupApplies = group && group.enabled && sharedLimitsEnabled;
+    return (
+      <WebsiteLimitCard
+        key={site.domain}
+        domain={site.domain}
+        minutes={site.minutes}
+        groupName={group?.name}
+        groupMinutes={groupApplies ? group.minutes : undefined}
+        onSave={(minutes) =>
+          update({ sites: sites.map((s) => (s.domain === site.domain ? { ...s, minutes } : s)) })
+        }
+        onRemove={() => update({ sites: sites.filter((s) => s.domain !== site.domain) })}
+      />
+    );
+  };
+
+  return (
+    <div className={styles.page}>
+      <Header />
+
+      <div className={styles.content}>
+        <h1 className={styles.title}>Attention Guard</h1>
+        <p className={styles.subtitle}>Set boundaries that work for you.</p>
+
+        <SettingCard
+          className={styles.enableCard}
+          title="Enable guard"
+          description="Turn configured limits on or off."
+          control={
+            <Toggle checked={settings.enabled} onChange={(enabled) => update({ enabled })} aria-label="Enable guard" />
+          }
+        />
+
+        <SettingCard className={styles.sharedCard} title="Shared limits">
+          <SettingRow
+            label="Enable shared limits"
+            description="Apply limits to grouped websites."
+            control={
+              <Toggle
+                checked={sharedLimitsEnabled}
+                onChange={(on) => update({ sharedLimitsEnabled: on })}
+                aria-label="Enable shared limits"
+              />
+            }
+          />
+          <div className={styles.groupForm}>
+            <FieldLabel htmlFor={`${ids}-group`}>Group</FieldLabel>
+            <FieldLabel htmlFor={`${ids}-group-minutes`}>Minutes</FieldLabel>
+            <TextInput
+              id={`${ids}-group`}
+              value={groupName}
+              placeholder="Groups"
+              suggestions={groupSuggestions.filter((n) => !groups.some((g) => g.name === n))}
+              invalid={groupError}
+              disabled={!sharedLimitsEnabled}
+              onChange={(v) => {
+                setGroupName(v);
+                setGroupError(false);
+              }}
+              onKeyDown={(e) => e.key === 'Enter' && addGroup()}
+            />
+            <Select
+              id={`${ids}-group-minutes`}
+              value={groupMinutes}
+              options={minuteOptions()}
+              disabled={!sharedLimitsEnabled}
+              onChange={setGroupMinutes}
+            />
+          </div>
+          <PrimaryButton
+            size="small"
+            className={styles.addGroup}
+            disabled={!sharedLimitsEnabled}
+            onClick={addGroup}
+          >
+            Add group
+          </PrimaryButton>
+        </SettingCard>
+
+        <SettingCard className={styles.addCard} title="Add a website">
+          <FieldLabel htmlFor={`${ids}-domain`} size={11} className={styles.domainLabel}>
+            Website domain
+          </FieldLabel>
+          <TextInput
+            id={`${ids}-domain`}
+            value={domain}
+            placeholder="example.com"
+            invalid={domainError}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(v) => {
+              setDomain(v);
+              setDomainError(false);
+            }}
+            onKeyDown={(e) => e.key === 'Enter' && addWebsite()}
+          />
+          {domainError && (
+            <p className={styles.error} role="alert">
+              Enter a domain like example.com that isn't already added.
+            </p>
+          )}
+          <FieldLabel htmlFor={`${ids}-site-minutes`} className={styles.minutesLabel}>
+            Individual minutes (when not in a group)
+          </FieldLabel>
+          <Select id={`${ids}-site-minutes`} value={siteMinutes} options={minuteOptions()} onChange={setSiteMinutes} />
+          <div className={styles.addRow}>
+            <FieldLabel htmlFor={`${ids}-site-group`} className={styles.assignLabel}>
+              Assign to group
+            </FieldLabel>
+            <PrimaryButton size="small" className={styles.addSite} onClick={addWebsite}>
+              + Add website
+            </PrimaryButton>
+            <Select
+              id={`${ids}-site-group`}
+              value={siteGroup}
+              placeholder="Groups"
+              options={groupOptions}
+              onChange={setSiteGroup}
+            />
+          </div>
+        </SettingCard>
+
+        <div className={styles.listHead}>
+          <h2 className={styles.listTitle}>Your websites</h2>
+          <span className={styles.listCount}>{sites.length} added</span>
+        </div>
+
+        {sites.length === 0 && <p className={styles.empty}>No websites yet. Add one above to set a limit.</p>}
+
+        {sites.length > 0 && (
+          <>
+            <h3 className={styles.sectionLabel}>Individual sites</h3>
+            <div className={styles.stack}>{sites.map(renderSite)}</div>
+          </>
+        )}
+
+        {groups.length > 0 && (
+          <>
+            <h3 className={`${styles.sectionLabel} ${styles.groupsLabel}`}>Groups</h3>
+            <div className={styles.stack}>
+              {groups.map((group) => (
+                <GroupCard
+                  key={group.id}
+                  name={group.name}
+                  minutes={group.minutes}
+                  websiteCount={sites.filter((s) => s.groupId === group.id).length}
+                  enabled={group.enabled}
+                  onToggle={() =>
+                    update({ groups: groups.map((g) => (g.id === group.id ? { ...g, enabled: !g.enabled } : g)) })
+                  }
+                  onRemove={() =>
+                    update({
+                      groups: groups.filter((g) => g.id !== group.id),
+                      sites: sites.map((s) => (s.groupId === group.id ? { ...s, groupId: null } : s)),
+                    })
+                  }
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

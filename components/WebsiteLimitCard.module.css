@@ -1,0 +1,53 @@
+.card {
+  height: 142px;
+  padding: 12px 12px 0;
+  border-radius: 8px;
+  background: var(--surface-color);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  height: 29px;
+}
+
+.titles {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  margin: -2px 9px 0;
+}
+
+.domain {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.description {
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted-color);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.head > :last-child {
+  margin-top: 1px;
+}
+
+.label {
+  margin: 12px 0 3px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 9px;
+}
