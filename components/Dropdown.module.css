@@ -1,0 +1,24 @@
+.select {
+  appearance: none;
+  width: 100px;
+  height: 26px;
+  padding: 0 20px 0 8px;
+  border: 1px solid var(--neutral-color);
+  border-radius: 6px;
+  background-color: var(--bg-color);
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--fg-color);
+  cursor: pointer;
+}
+
+.select:hover {
+  border-color: var(--muted-color);
+}
+
+.select option {
+  background: var(--bg-color);
+  color: var(--fg-color);
+}

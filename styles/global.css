@@ -1,0 +1,49 @@
+/* Design tokens from the WebStats design (single dark theme). */
+@import '@fontsource/dm-sans/400.css';
+@import '@fontsource/dm-sans/500.css';
+@import '@fontsource/dm-sans/700.css';
+
+:root {
+  --bg-color: #333333;
+  --fg-color: #f2f2f2;
+  --primary-color: #33bbff;
+  --secondary-color: #a78bfa;
+  --accent-color: #ffee33;
+  --neutral-color: #595959;
+  --muted-color: #bdbdbd;
+  --error-color: #ff6063;
+  --surface-color: #454545;
+  --nav-active-color: #23566c;
+  --teal-color: #2dd4bf;
+
+  --font-family: 'DM Sans', system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-color);
+  color: var(--fg-color);
+  font-family: var(--font-family);
+  line-height: normal;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}

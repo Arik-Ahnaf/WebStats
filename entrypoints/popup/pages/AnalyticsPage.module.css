@@ -1,0 +1,61 @@
+.page {
+  padding-bottom: 17px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  margin: 0 14px;
+}
+
+.titleRow img {
+  display: block;
+  margin-top: 1px;
+}
+
+.title {
+  margin: 0 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.range {
+  margin-left: auto;
+}
+
+.card {
+  margin: 14px 14px 0;
+}
+
+.trendCard {
+  margin-top: 12px;
+}
+
+.visitsCard {
+  padding-bottom: 7px;
+}
+
+.donutRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin: 10px 0 0 -2px;
+}
+
+.donutRow > ul {
+  margin-top: 4px;
+}
+
+.trend {
+  margin: 0 -12px -12px;
+}
+
+.bars {
+  margin-top: 8px;
+}
+
+.button {
+  width: calc(100% - 28px);
+  margin: 14px 14px 0;
+}
