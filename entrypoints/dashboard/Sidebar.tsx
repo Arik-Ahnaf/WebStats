@@ -1,0 +1,98 @@
+import dashboardIcon from '@/assets/icons/sidebar-dashboard.svg';
+import githubIcon from '@/assets/icons/github.svg';
+import aboutIcon from '@/assets/icons/sidebar-about.svg';
+import graphIcon from '@/assets/icons/sidebar-graph.svg';
+import lightbulbIcon from '@/assets/icons/lightbulb.svg';
+import logoUrl from '@/assets/icons/logo.svg';
+import { formatCompactDuration } from '@/utils/format';
+import { repositoryUrl } from '@/utils/dashboard-data';
+import styles from './Sidebar.module.css';
+
+export type ViewKey = 'dashboard' | 'graph' | 'about';
+
+interface SidebarProps {
+  view: ViewKey;
+  onViewChange: (view: ViewKey) => void;
+  /** Caption above the big number, such as "This month". */
+  periodLabel: string;
+  totalMinutes: number;
+  guardActive: boolean;
+}
+
+const navItems: { key: ViewKey; label: string; icon: string }[] = [
+  { key: 'dashboard', label: 'Dashboard', icon: dashboardIcon },
+  { key: 'graph', label: 'Graph', icon: graphIcon },
+  { key: 'about', label: 'About', icon: aboutIcon },
+];
+
+/** Left navigation panel of the full-page view. */
+export function Sidebar({ view, onViewChange, periodLabel, totalMinutes, guardActive }: SidebarProps) {
+  return (
+    <aside className={styles.panel}>
+      <div className={styles.brand}>
+        <div className={styles.wordmarkRow}>
+          <img src={logoUrl} width={43} height={44} alt="" />
+          <span className={styles.wordmark}>WebStats</span>
+        </div>
+        <p className={styles.tagline}>Your time, in perspective</p>
+      </div>
+
+      <nav className={styles.nav} aria-label="Sections">
+        {navItems.map((item) => {
+          const active = item.key === view;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              className={`${styles.navItem} ${active ? styles.navActive : ''}`}
+              aria-current={active ? 'page' : undefined}
+              onClick={() => onViewChange(item.key)}
+            >
+              {active && <span className={styles.indicator} aria-hidden="true" />}
+              <span className={styles.navIcon} aria-hidden="true">
+                <img src={item.icon} width={24} height={24} alt="" />
+              </span>
+              <span className={styles.navLabel}>{item.label}</span>
+              {active && (
+                <span className={styles.chevron} aria-hidden="true">
+                  ›
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      <hr className={styles.divider} />
+
+      <div className={styles.period}>
+        <p className={styles.periodLabel}>{periodLabel}</p>
+        <p className={styles.periodValue}>{formatCompactDuration(totalMinutes)}</p>
+        <p className={styles.periodCaption}>of browsing, made visible.</p>
+      </div>
+
+      <div className={styles.guard}>
+        <div>
+          <p className={styles.guardTitle}>Attention Guard</p>
+          <p className={styles.guardText}>Helping you browse with intention</p>
+        </div>
+        <span className={`${styles.guardStatus} ${guardActive ? '' : styles.guardOff}`}>
+          {guardActive ? 'Active' : 'Off'}
+        </span>
+      </div>
+
+      <div className={styles.footer}>
+        <a className={styles.github} href={repositoryUrl} target="_blank" rel="noreferrer">
+          <img src={githubIcon} width={24} height={24} alt="" />
+          <span className={styles.githubLabel}>GitHub</span>
+          <span className={styles.external} aria-hidden="true">
+            ↗
+          </span>
+        </a>
+        <button type="button" className={styles.theme} aria-label="Theme (coming soon)" title="Theme (coming soon)">
+          <img src={lightbulbIcon} width={24} height={24} alt="" />
+        </button>
+      </div>
+    </aside>
+  );
+}
