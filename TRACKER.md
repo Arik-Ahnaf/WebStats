@@ -47,3 +47,8 @@
 - **Files:** entrypoints/dashboard/, components/ActivityChart.tsx, components/EChart.tsx (resize instead of re-init, onRender), components/DonutChart.tsx (innerRatio, large variant), components/Dropdown.tsx (className), hooks/useElementWidth.ts, utils/dashboard-data.ts, utils/format.ts (durationAxisRange, formatPercentDelta), assets/icons/
 - **Verified:** `npm run compile` clean; `npm test` 19/19 pass; Chrome and Firefox MV3 zips build; built dashboard.html served over HTTP and checked at 1920×1080 against the design screenshot, range switching (Today, This year) and a 1000px stacked layout, no console errors; popup Analytics still renders.
 - **Limitations:** Not loaded as an installed extension in a real browser. Dashboard and About sections are not designed yet. Hourly, weekly and yearly mock series are invented to fill the other ranges.
+
+## 2026-12-01 04:35 UTC — Full-page dashboard fits the window
+- **What:** The dashboard now fills exactly one window with no scrollbars. Every size in the dashboard CSS is a multiple of `--u` (one design pixel, `min(100vw/1920, 100vh/1080)`), font sizes have a readable floor, and the Browsing activity chart takes the leftover height (`useElementSize` measures width and height). Below 900px wide or 520px tall it falls back to a stacked, scrolling layout.
+- **Files:** entrypoints/dashboard/*.module.css, entrypoints/dashboard/GraphView.tsx, hooks/useElementSize.ts
+- **Verified:** `npm run compile` clean; `npm test` 19/19; no document, sidebar or viewer overflow at 1920×1080, 1366×768 and 1280×1024; zips rebuilt.

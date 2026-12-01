@@ -1,10 +1,12 @@
 /* Navigation panel from the "Full Page" frame (500 × 960 at 1920 × 1080). */
 .panel {
   display: flex;
+  min-height: 0;
+  overflow: hidden;
   flex-direction: column;
-  padding: 60px 40px 47px;
+  padding: calc(60 * var(--u)) calc(40 * var(--u)) calc(47 * var(--u));
   border: 1px solid var(--neutral-color);
-  border-radius: 20px;
+  border-radius: calc(20 * var(--u));
   background: var(--bg-color);
 }
 
@@ -15,18 +17,18 @@
 .wordmarkRow {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: calc(15 * var(--u));
 }
 
 .wordmark {
-  font-size: 30px;
+  font-size: max(calc(30 * var(--u)), 22px);
   font-weight: 700;
   color: var(--fg-color);
 }
 
 .tagline {
-  margin-top: 17px !important;
-  font-size: 12px;
+  margin-top: calc(17 * var(--u)) !important;
+  font-size: max(calc(12 * var(--u)), 10px);
   font-weight: 700;
   text-transform: uppercase;
   color: var(--muted-color);
@@ -35,21 +37,21 @@
 .nav {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  margin-top: 59px;
+  gap: calc(16 * var(--u));
+  margin-top: calc(59 * var(--u));
 }
 
 .navItem {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 20px;
-  height: 66px;
-  padding: 0 24px;
+  gap: calc(20 * var(--u));
+  height: calc(66 * var(--u));
+  padding: 0 calc(24 * var(--u));
   border: 0;
-  border-radius: 12px;
+  border-radius: calc(12 * var(--u));
   background: var(--bg-color);
-  font-size: 20px;
+  font-size: max(calc(20 * var(--u)), 15px);
   font-weight: 400;
   color: var(--muted-color);
   text-align: left;
@@ -70,10 +72,10 @@
 
 .indicator {
   position: absolute;
-  top: 16px;
+  top: calc(16 * var(--u));
   left: 0;
-  width: 3px;
-  height: 34px;
+  width: calc(3 * var(--u));
+  height: calc(34 * var(--u));
   border-radius: 1px;
   background: var(--primary-color);
 }
@@ -82,9 +84,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
-  font-size: 24px;
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  font-size: max(calc(24 * var(--u)), 18px);
   line-height: 1;
 }
 
@@ -97,39 +99,39 @@
 }
 
 .chevron {
-  font-size: 24px;
+  font-size: max(calc(24 * var(--u)), 18px);
   font-weight: 400;
   color: var(--primary-color);
 }
 
 .divider {
-  margin: 60px 0 0;
+  margin: calc(60 * var(--u)) 0 0;
   border: 0;
   border-top: 1px solid var(--neutral-color);
 }
 
 .period {
-  padding: 38px 24px 0;
+  padding: calc(38 * var(--u)) calc(24 * var(--u)) 0;
 }
 
 .periodLabel {
-  font-size: 12px;
+  font-size: max(calc(12 * var(--u)), 10px);
   font-weight: 700;
   text-transform: uppercase;
   color: var(--muted-color);
 }
 
 .periodValue {
-  margin-top: 12px !important;
-  font-size: 64px;
+  margin-top: calc(12 * var(--u)) !important;
+  font-size: max(calc(64 * var(--u)), 48px);
   font-weight: 700;
   line-height: 1.15;
   color: var(--fg-color);
 }
 
 .periodCaption {
-  margin-top: 6px !important;
-  font-size: 16px;
+  margin-top: calc(6 * var(--u)) !important;
+  font-size: max(calc(16 * var(--u)), 12px);
   color: var(--muted-color);
 }
 
@@ -137,36 +139,36 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  min-height: 82px;
-  margin-top: 51px;
-  padding: 16px 24px;
-  border-radius: 12px;
+  gap: calc(16 * var(--u));
+  min-height: calc(82 * var(--u));
+  margin-top: calc(51 * var(--u));
+  padding: calc(16 * var(--u)) calc(24 * var(--u));
+  border-radius: calc(12 * var(--u));
   background: var(--neutral-color);
 }
 
 .guardTitle {
-  font-size: 16px;
+  font-size: max(calc(16 * var(--u)), 12px);
   font-weight: 700;
   color: var(--fg-color);
 }
 
 .guardText {
-  margin-top: 6px !important;
-  font-size: 12px;
+  margin-top: calc(6 * var(--u)) !important;
+  font-size: max(calc(12 * var(--u)), 10px);
   color: var(--muted-color);
 }
 
 .guardStatus {
   flex: none;
-  min-width: 68px;
-  height: 32px;
-  padding: 0 15px;
-  border-radius: 16px;
+  min-width: calc(68 * var(--u));
+  height: calc(32 * var(--u));
+  padding: 0 calc(15 * var(--u));
+  border-radius: calc(16 * var(--u));
   background: var(--bg-color);
-  font-size: 12px;
+  font-size: max(calc(12 * var(--u)), 10px);
   font-weight: 700;
-  line-height: 32px;
+  line-height: calc(32 * var(--u));
   text-align: center;
   color: var(--primary-color);
 }
@@ -177,19 +179,19 @@
 
 .footer {
   display: grid;
-  grid-template-columns: 1fr 80px;
-  gap: 10px;
+  grid-template-columns: 1fr calc(80 * var(--u));
+  gap: calc(10 * var(--u));
   margin-top: auto;
-  padding-top: 40px;
+  padding-top: calc(40 * var(--u));
 }
 
 .github,
 .theme {
   display: flex;
   align-items: center;
-  height: 70px;
+  height: calc(70 * var(--u));
   border: 0;
-  border-radius: 12px;
+  border-radius: calc(12 * var(--u));
   background: var(--neutral-color);
   color: var(--fg-color);
   text-decoration: none;
@@ -203,18 +205,18 @@
 }
 
 .github {
-  gap: 15px;
-  padding: 0 26px;
+  gap: calc(15 * var(--u));
+  padding: 0 calc(26 * var(--u));
 }
 
 .githubLabel {
   flex: 1;
-  font-size: 20px;
+  font-size: max(calc(20 * var(--u)), 15px);
   font-weight: 700;
 }
 
 .external {
-  font-size: 20px;
+  font-size: max(calc(20 * var(--u)), 15px);
   color: var(--muted-color);
 }
 
@@ -226,4 +228,16 @@
 .github img,
 .theme img {
   display: block;
+}
+
+.navIcon img,
+.github img,
+.theme img,
+.wordmarkRow img {
+  width: max(calc(24 * var(--u)), 18px);
+  height: auto;
+}
+
+.wordmarkRow img {
+  width: max(calc(43 * var(--u)), 32px);
 }

@@ -1,7 +1,7 @@
 import { ActivityChart } from '@/components/ActivityChart';
 import { DonutChart } from '@/components/DonutChart';
 import { ProgressBar } from '@/components/ProgressBar';
-import { useElementWidth } from '@/hooks/useElementWidth';
+import { useElementSize } from '@/hooks/useElementSize';
 import { dashboardColors, summarize, type DashboardData } from '@/utils/dashboard-data';
 import { formatCompactDuration, formatPercentDelta } from '@/utils/format';
 import styles from './GraphView.module.css';
@@ -16,7 +16,7 @@ const averageTitle = { day: 'Daily average', hour: 'Hourly average', month: 'Mon
 /** Summary cards, activity chart, time by website and most visited websites. */
 export function GraphView({ data }: GraphViewProps) {
   const summary = summarize(data);
-  const [chartRef, chartWidth] = useElementWidth<HTMLDivElement>();
+  const [chartRef, chartSize] = useElementSize<HTMLDivElement>();
   const slices = data.topSites.map((s, i) => ({
     ...s,
     color: dashboardColors.slices[i % dashboardColors.slices.length] ?? dashboardColors.current,
@@ -25,7 +25,7 @@ export function GraphView({ data }: GraphViewProps) {
   const rangeTitle = data.rangeLabel.charAt(0).toUpperCase() + data.rangeLabel.slice(1);
 
   return (
-    <>
+    <div className={styles.view}>
       <section className={styles.metrics} aria-label="Summary">
         <Metric
           label="Total browsing time"
@@ -76,13 +76,14 @@ export function GraphView({ data }: GraphViewProps) {
           </ul>
         </div>
         <div ref={chartRef} className={styles.chart}>
-          {chartWidth > 0 && (
+          {chartSize.width > 0 && chartSize.height > 0 && (
             <ActivityChart
               points={data.activity}
               previous={data.previousActivity}
               previousLabel={data.previousLabel.charAt(0).toUpperCase() + data.previousLabel.slice(1)}
               highlightIndex={data.highlightIndex}
-              width={chartWidth}
+              width={chartSize.width}
+              height={chartSize.height}
             />
           )}
         </div>
@@ -130,7 +131,7 @@ export function GraphView({ data }: GraphViewProps) {
           </ul>
         </section>
       </div>
-    </>
+    </div>
   );
 }
 

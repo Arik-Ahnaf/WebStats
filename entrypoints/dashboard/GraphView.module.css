@@ -1,15 +1,22 @@
 /* "Analytics viewer" content from the Full Page frame. */
+.view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 24px;
-  margin-top: 24px;
+  gap: calc(24 * var(--u));
+  margin-top: calc(24 * var(--u));
 }
 
 .metric {
-  min-height: 126px;
-  padding: 17px 22px 16px;
-  border-radius: 12px;
+  min-height: calc(126 * var(--u));
+  padding: calc(17 * var(--u)) calc(22 * var(--u)) calc(16 * var(--u));
+  border-radius: calc(12 * var(--u));
   background: var(--neutral-color);
 }
 
@@ -19,14 +26,14 @@
 }
 
 .metricLabel {
-  font-size: 16px;
+  font-size: max(calc(16 * var(--u)), 12px);
   color: var(--muted-color);
 }
 
 .metricValue {
-  margin-top: 5px !important;
+  margin-top: calc(5 * var(--u)) !important;
   overflow: hidden;
-  font-size: 30px;
+  font-size: max(calc(30 * var(--u)), 22px);
   font-weight: 700;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -34,8 +41,8 @@
 }
 
 .metricNote {
-  margin-top: 12px !important;
-  font-size: 12px;
+  margin-top: calc(12 * var(--u)) !important;
+  font-size: max(calc(12 * var(--u)), 10px);
   color: var(--muted-color);
 }
 
@@ -45,51 +52,55 @@
 
 .card {
   min-width: 0;
-  padding: 20px 26px 22px;
+  padding: calc(20 * var(--u)) calc(26 * var(--u)) calc(22 * var(--u));
   border: 1px solid var(--neutral-color);
-  border-radius: 16px;
+  border-radius: calc(16 * var(--u));
   background: var(--bg-color);
 }
 
 .activity {
-  margin-top: 24px;
-  padding-bottom: 12px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: calc(24 * var(--u));
+  padding-bottom: calc(12 * var(--u));
 }
 
 .activityHead {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 24px;
+  gap: calc(24 * var(--u));
 }
 
 .activityTitle {
   margin: 1px 0 0;
-  font-size: 24px;
+  font-size: max(calc(24 * var(--u)), 18px);
   font-weight: 700;
   color: var(--fg-color);
 }
 
 .activitySubtitle {
-  margin-top: 6px !important;
-  font-size: 16px;
+  margin-top: calc(6 * var(--u)) !important;
+  font-size: max(calc(16 * var(--u)), 12px);
   color: var(--muted-color);
 }
 
 .legend {
   display: flex;
-  gap: 60px;
-  margin: 7px 28px 0 0;
+  gap: calc(60 * var(--u));
+  margin: calc(7 * var(--u)) calc(28 * var(--u)) 0 0;
   padding: 0;
   list-style: none;
-  font-size: 16px;
+  font-size: max(calc(16 * var(--u)), 12px);
   color: var(--muted-color);
 }
 
 .legend li {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: calc(11 * var(--u));
   white-space: nowrap;
 }
 
@@ -99,61 +110,62 @@
 
 .dot {
   flex: none;
-  width: 8px;
-  height: 8px;
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
   border-radius: 50%;
 }
 
 .chart {
-  height: 248px;
-  margin-top: 18px;
+  flex: 1;
+  min-height: 120px;
+  margin-top: calc(18 * var(--u));
 }
 
 .bottom {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  margin-top: 24px;
+  gap: calc(24 * var(--u));
+  margin-top: calc(24 * var(--u));
 }
 
 .cardTitle {
   margin: 0;
-  font-size: 20px;
+  font-size: max(calc(20 * var(--u)), 15px);
   font-weight: 700;
   color: var(--fg-color);
 }
 
 .cardSubtitle {
-  margin-top: 4px !important;
-  font-size: 12px;
+  margin-top: calc(4 * var(--u)) !important;
+  font-size: max(calc(12 * var(--u)), 10px);
   color: var(--muted-color);
 }
 
 .donutRow {
   display: flex;
   align-items: center;
-  gap: 54px;
-  margin-top: 21px;
-  padding-left: 4px;
+  gap: calc(54 * var(--u));
+  margin-top: calc(21 * var(--u));
+  padding-left: calc(4 * var(--u));
 }
 
 .timeList {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 10px;
-  max-width: 300px;
+  gap: calc(10 * var(--u));
+  max-width: calc(300 * var(--u));
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 16px;
+  font-size: max(calc(16 * var(--u)), 12px);
   color: var(--fg-color);
 }
 
 .timeList li {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: calc(12 * var(--u));
 }
 
 .timeName {
@@ -170,19 +182,19 @@
 .visitList {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin: 14px 0 0;
+  gap: calc(6 * var(--u));
+  margin: calc(14 * var(--u)) 0 0;
   padding: 0;
   list-style: none;
-  font-size: 12px;
+  font-size: max(calc(12 * var(--u)), 10px);
   color: var(--fg-color);
 }
 
 .visitList li {
   display: grid;
-  grid-template-columns: 116px minmax(0, 1fr) 66px;
+  grid-template-columns: calc(116 * var(--u)) minmax(0, 1fr) calc(66 * var(--u));
   align-items: center;
-  height: 16px;
+  height: calc(16 * var(--u));
 }
 
 .visitName {
@@ -197,31 +209,6 @@
 }
 
 .visitCount {
-  padding-left: 24px;
+  padding-left: calc(24 * var(--u));
   font-weight: 700;
-}
-
-@media (max-width: 1100px) {
-  .metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .bottom {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
-  .metrics {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .activityHead {
-    flex-direction: column;
-  }
-
-  .legend {
-    gap: 24px;
-    margin: 0;
-  }
 }
