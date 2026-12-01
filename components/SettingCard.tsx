@@ -7,17 +7,30 @@ interface SettingCardProps {
   description?: string;
   /** Toggle (or other control) aligned to the right of the title. */
   control?: ReactNode;
+  /** "top" lines the control up with the title; "center" centres it on a title-plus-description card. */
+  controlAlign?: 'top' | 'center';
   className?: string;
   children?: ReactNode;
 }
 
 /** Settings block with a 16px title, an optional description and a control on the right. */
-export function SettingCard({ title, description, control, className, children }: SettingCardProps) {
+export function SettingCard({
+  title,
+  description,
+  control,
+  controlAlign = 'top',
+  className,
+  children,
+}: SettingCardProps) {
   return (
     <section className={[styles.card, className].filter(Boolean).join(' ')}>
       <div className={styles.head}>
         <h2 className={styles.title}>{title}</h2>
-        {control && <div className={styles.control}>{control}</div>}
+        {control && (
+          <div className={controlAlign === 'center' ? `${styles.control} ${styles.controlCenter}` : styles.control}>
+            {control}
+          </div>
+        )}
       </div>
       {description && <p className={styles.description}>{description}</p>}
       {children}

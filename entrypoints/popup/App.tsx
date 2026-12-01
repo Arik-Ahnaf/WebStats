@@ -3,7 +3,7 @@ import { BottomNav, type NavTab } from '@/components/BottomNav';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { GuardPage } from './pages/GuardPage';
 import { HomePage } from './pages/HomePage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
+import { SettingsPage } from './pages/SettingsPage';
 import styles from './App.module.css';
 
 export function App() {
@@ -20,7 +20,7 @@ export function App() {
         {tab === 'home' && <HomePage onViewAll={() => setTab('analytics')} onOpenGuard={() => setTab('guard')} />}
         {tab === 'analytics' && <AnalyticsPage />}
         {tab === 'guard' && <GuardPage />}
-        {tab === 'settings' && <PlaceholderPage title="Settings" message="Tracking and data options will live here." />}
+        {tab === 'settings' && <SettingsPage />}
       </main>
       <BottomNav active={tab} onChange={setTab} />
     </div>
