@@ -6,6 +6,7 @@ interface DropdownProps<T extends string> {
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
   'aria-label'?: string;
+  className?: string;
 }
 
 /** Compact select box with the design's border and chevron. */
@@ -14,10 +15,11 @@ export function Dropdown<T extends string>({
   options,
   onChange,
   'aria-label': ariaLabel,
+  className,
 }: DropdownProps<T>) {
   return (
     <select
-      className={styles.select}
+      className={className ? `${styles.select} ${className}` : styles.select}
       style={{ backgroundImage: `url("${chevronUrl}")` }}
       value={value}
       aria-label={ariaLabel}

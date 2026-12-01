@@ -25,3 +25,15 @@
   font-weight: 400;
   color: var(--muted-color);
 }
+
+.large .center {
+  padding-bottom: 2px;
+}
+
+.large .total {
+  font-size: 24px;
+}
+
+.large .caption {
+  font-size: 12px;
+}

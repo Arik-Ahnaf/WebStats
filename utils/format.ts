@@ -42,3 +42,24 @@ export function niceAxisRange(values: number[]): { min: number; max: number; ste
 export function formatCompactDuration(totalMinutes: number): string {
   return totalMinutes >= 600 ? formatHours(totalMinutes) : formatDuration(totalMinutes);
 }
+
+/**
+ * Picks a y-axis for durations that starts at zero and has four equal steps
+ * covering `maxMinutes`. Steps are round durations (15m, 1h, 2h, 10h, ...),
+ * so the design's 5h 26m peak gives 0h–8h in steps of 2h.
+ */
+export function durationAxisRange(maxMinutes: number): { max: number; step: number } {
+  const steps = [5, 10, 15, 30, 60, 120, 180, 300, 600, 1200, 1800, 3000, 6000, 12000, 30000, 60000];
+  for (const step of steps) {
+    if (step * 4 >= maxMinutes) return { max: step * 4, step };
+  }
+  const step = Math.ceil(maxMinutes / 4 / 60) * 60;
+  return { max: step * 4, step };
+}
+
+/** Formats a percent change with an arrow and one decimal, for example "↓ 13.4%". */
+export function formatPercentDelta(change: number): string {
+  const rounded = Math.round(Math.abs(change) * 10) / 10;
+  if (rounded === 0) return '0%';
+  return `${change < 0 ? '↓' : '↑'} ${rounded}%`;
+}

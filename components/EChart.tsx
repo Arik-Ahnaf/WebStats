@@ -13,12 +13,17 @@ interface EChartProps {
   height: number;
   className?: string;
   ariaLabel?: string;
+  /** Called after each option update, for example to show a tooltip. */
+  onRender?: (chart: echarts.ECharts) => void;
 }
 
 /** Thin React wrapper around a tree-shaken ECharts instance (SVG renderer). */
-export function EChart({ option, width, height, className, ariaLabel }: EChartProps) {
+export function EChart({ option, width, height, className, ariaLabel, onRender }: EChartProps) {
   const ref = useRef<HTMLDivElement>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
+
+  const onRenderRef = useRef(onRender);
+  onRenderRef.current = onRender;
 
   useEffect(() => {
     if (!ref.current) return;
@@ -28,10 +33,19 @@ export function EChart({ option, width, height, className, ariaLabel }: EChartPr
       chart.dispose();
       chartRef.current = null;
     };
+    // Size changes resize the existing instance below instead of recreating it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    chartRef.current?.resize({ width, height });
   }, [width, height]);
 
   useEffect(() => {
-    chartRef.current?.setOption(option, { notMerge: true });
+    const chart = chartRef.current;
+    if (!chart) return;
+    chart.setOption(option, { notMerge: true });
+    onRenderRef.current?.(chart);
   }, [option, width, height]);
 
   return (

@@ -1,0 +1,227 @@
+/* "Analytics viewer" content from the Full Page frame. */
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.metric {
+  min-height: 126px;
+  padding: 17px 22px 16px;
+  border-radius: 12px;
+  background: var(--neutral-color);
+}
+
+.metric p,
+.card p {
+  margin: 0;
+}
+
+.metricLabel {
+  font-size: 16px;
+  color: var(--muted-color);
+}
+
+.metricValue {
+  margin-top: 5px !important;
+  overflow: hidden;
+  font-size: 30px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--fg-color);
+}
+
+.metricNote {
+  margin-top: 12px !important;
+  font-size: 12px;
+  color: var(--muted-color);
+}
+
+.metricAccent {
+  color: var(--primary-color);
+}
+
+.card {
+  min-width: 0;
+  padding: 20px 26px 22px;
+  border: 1px solid var(--neutral-color);
+  border-radius: 16px;
+  background: var(--bg-color);
+}
+
+.activity {
+  margin-top: 24px;
+  padding-bottom: 12px;
+}
+
+.activityHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.activityTitle {
+  margin: 1px 0 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--fg-color);
+}
+
+.activitySubtitle {
+  margin-top: 6px !important;
+  font-size: 16px;
+  color: var(--muted-color);
+}
+
+.legend {
+  display: flex;
+  gap: 60px;
+  margin: 7px 28px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  color: var(--muted-color);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  white-space: nowrap;
+}
+
+.legendCurrent {
+  color: var(--fg-color);
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.chart {
+  height: 248px;
+  margin-top: 18px;
+}
+
+.bottom {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--fg-color);
+}
+
+.cardSubtitle {
+  margin-top: 4px !important;
+  font-size: 12px;
+  color: var(--muted-color);
+}
+
+.donutRow {
+  display: flex;
+  align-items: center;
+  gap: 54px;
+  margin-top: 21px;
+  padding-left: 4px;
+}
+
+.timeList {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 300px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+  color: var(--fg-color);
+}
+
+.timeList li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.timeName {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.timeValue {
+  font-weight: 700;
+}
+
+.visitList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--fg-color);
+}
+
+.visitList li {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr) 66px;
+  align-items: center;
+  height: 16px;
+}
+
+.visitName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The design's track is the neutral colour, not the popup's background colour. */
+.visitBar > div {
+  background: var(--neutral-color);
+}
+
+.visitCount {
+  padding-left: 24px;
+  font-weight: 700;
+}
+
+@media (max-width: 1100px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .activityHead {
+    flex-direction: column;
+  }
+
+  .legend {
+    gap: 24px;
+    margin: 0;
+  }
+}

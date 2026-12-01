@@ -14,10 +14,14 @@ interface DonutChartProps {
   /** Small caption under the total in the middle of the ring. */
   caption: string;
   size?: number;
+  /** Inner radius as a fraction of the outer radius. */
+  innerRatio?: number;
+  /** "large" uses the full-page dashboard's bigger center text. */
+  variant?: 'compact' | 'large';
 }
 
 /** Ring chart of time per site, with the total in the middle. */
-export function DonutChart({ slices, caption, size = 92 }: DonutChartProps) {
+export function DonutChart({ slices, caption, size = 92, innerRatio = 0.7, variant = 'compact' }: DonutChartProps) {
   const total = slices.reduce((sum, s) => sum + s.minutes, 0);
   const option = useMemo(
     () => ({
@@ -32,7 +36,7 @@ export function DonutChart({ slices, caption, size = 92 }: DonutChartProps) {
       series: [
         {
           type: 'pie',
-          radius: [(size / 2) * 0.7, size / 2],
+          radius: [(size / 2) * innerRatio, size / 2],
           center: ['50%', '50%'],
           startAngle: 90,
           clockwise: true,
@@ -46,11 +50,11 @@ export function DonutChart({ slices, caption, size = 92 }: DonutChartProps) {
         },
       ],
     }),
-    [slices, size],
+    [slices, size, innerRatio],
   );
 
   return (
-    <div className={styles.donut} style={{ width: size, height: size }}>
+    <div className={`${styles.donut} ${variant === 'large' ? styles.large : ''}`} style={{ width: size, height: size }}>
       <EChart option={option} width={size} height={size} ariaLabel="Time spent by website" />
       <div className={styles.center}>
         <span className={styles.total}>{formatCompactDuration(total)}</span>
