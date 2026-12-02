@@ -12,6 +12,13 @@ export default defineConfig({
     description:
       'Privacy-focused time tracking and analytics for the websites you visit, with an optional Attention Guard blocker.',
     action: { default_title: 'WebStats' },
+    // Keep in sync with REQUIRED_PERMISSIONS / REQUIRED_ORIGINS in utils/permissions.ts.
+    // tabs: read the active tab's URL to time it; idle: pause when the user is away;
+    // alarms: daily reset and periodic flush; storage: settings and guard state.
+    permissions: ['storage', 'tabs', 'idle', 'alarms'],
+    // Attention Guard injects its blocking overlay on any site. Optional in Firefox MV3
+    // until granted, so the popup's Permission Prompt page requests it on first run.
+    host_permissions: ['<all_urls>'],
     ...(browser === 'firefox'
       ? {
           browser_specific_settings: {
