@@ -1,9 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import externalLinkIcon from '@/assets/icons/external-link.svg';
 import { ComingSoon } from '@/components/ComingSoon';
 import { Dropdown } from '@/components/Dropdown';
 import { PrimaryButton } from '@/components/PrimaryButton';
-import { dashboardData, rangeOptions, sidebarGuard, summarize, type RangeKey } from '@/utils/dashboard-data';
+import { useStoredSettings } from '@/hooks/useStoredSettings';
+import { useUsage } from '@/hooks/useUsage';
+import { normalizeGuardSettings } from '@/utils/settings/guard';
+import { guardSettingsItem } from '@/utils/settings/items';
+import { rangeOptions, type RangeKey } from '@/utils/stats/periods';
+import { buildDashboardData, dashboardSpan, summarize } from '@/utils/stats/views';
 import { GraphView } from './GraphView';
 import { Sidebar, type ViewKey } from './Sidebar';
 import styles from './App.module.css';
@@ -20,8 +25,10 @@ function viewFromHash(): ViewKey {
 export function App() {
   const [view, setView] = useState<ViewKey>(viewFromHash);
   const [range, setRange] = useState<RangeKey>('month');
-  const data = dashboardData[range];
-  const summary = summarize(data);
+  const usage = useUsage(range, (clock) => dashboardSpan(range, clock));
+  const data = useMemo(() => (usage ? buildDashboardData(range, usage.records, usage.clock) : null), [range, usage]);
+  const summary = data ? summarize(data) : null;
+  const [guard] = useStoredSettings(guardSettingsItem, normalizeGuardSettings);
   const rangeLabel = rangeOptions.find((o) => o.value === range)?.label ?? '';
 
   useEffect(() => {
@@ -41,8 +48,8 @@ export function App() {
         view={view}
         onViewChange={changeView}
         periodLabel={rangeLabel}
-        totalMinutes={summary.totalMinutes}
-        guardActive={sidebarGuard.active}
+        totalMinutes={summary?.totalMinutes ?? 0}
+        guardActive={guard?.enabled ?? false}
       />
 
       <main className={styles.viewer}>
@@ -67,7 +74,7 @@ export function App() {
                 </PrimaryButton>
               </div>
             </header>
-            <GraphView data={data} />
+            {data && <GraphView data={data} />}
           </>
         ) : (
           <div className={styles.placeholder}>

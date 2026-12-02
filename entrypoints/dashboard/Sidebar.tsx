@@ -5,8 +5,9 @@ import graphIcon from '@/assets/icons/sidebar-graph.svg';
 import lightbulbIcon from '@/assets/icons/lightbulb.svg';
 import logoUrl from '@/assets/icons/logo.svg';
 import { formatCompactDuration } from '@/utils/format';
-import { repositoryUrl } from '@/utils/dashboard-data';
 import styles from './Sidebar.module.css';
+
+const repositoryUrl = 'https://github.com/Arik-Ahnaf/WebStats';
 
 export type ViewKey = 'dashboard' | 'graph' | 'about';
 

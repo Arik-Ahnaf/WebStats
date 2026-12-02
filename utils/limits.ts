@@ -1,3 +1,5 @@
+import { domainForUrl } from './tracking/domain';
+
 /** Preset daily limits, in minutes, offered in the limit pickers. */
 export const MINUTE_PRESETS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240];
 
@@ -46,4 +48,35 @@ export function effectiveLimit(
   if (individualMinutes !== null) return { minutes: individualMinutes, source: 'individual' };
   if (group && group.enabled && sharedLimitsEnabled) return { minutes: group.minutes, source: 'group' };
   return { minutes: null, source: null };
+}
+
+/**
+ * Smallest time left today across every limit that applies, in minutes
+ * (never below zero), or null when no limit applies. Individual limits count
+ * one site's time; a group's shared limit counts the combined time of its
+ * sites that fall back to it. Guard sites are matched to usage by the domain
+ * their time is grouped under.
+ */
+export function minutesRemainingToday(
+  settings: {
+    sharedLimitsEnabled: boolean;
+    groups: { id: string; minutes: number; enabled: boolean }[];
+    sites: { domain: string; minutes: number | null; groupId: string | null }[];
+  },
+  minutesByDomain: ReadonlyMap<string, number>,
+): number | null {
+  const used = (domain: string) => minutesByDomain.get(domainForUrl(`https://${domain}/`) ?? domain) ?? 0;
+  const groups = new Map(settings.groups.map((g) => [g.id, g]));
+  const groupUse = new Map<string, number>();
+  const left: number[] = [];
+
+  for (const site of settings.sites) {
+    const group = site.groupId ? groups.get(site.groupId) : undefined;
+    const limit = effectiveLimit(site.minutes, group, settings.sharedLimitsEnabled);
+    if (limit.minutes === null) continue;
+    if (limit.source === 'individual') left.push(limit.minutes - used(site.domain));
+    else if (site.groupId) groupUse.set(site.groupId, (groupUse.get(site.groupId) ?? 0) + used(site.domain));
+  }
+  for (const [id, minutes] of groupUse) left.push((groups.get(id)?.minutes ?? 0) - minutes);
+  return left.length > 0 ? Math.max(0, Math.min(...left)) : null;
 }

@@ -34,6 +34,11 @@
   font-size: 24px;
 }
 
+/* Totals like "2h 30m" need a smaller size to stay inside the large ring. */
+.large .long {
+  font-size: 18px;
+}
+
 .large .caption {
   font-size: 12px;
 }

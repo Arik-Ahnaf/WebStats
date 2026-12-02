@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  durationAxisRange,
   formatCompactDuration,
   formatDuration,
   formatHours,
   formatPercentChange,
+  formatPercentDelta,
   niceAxisRange,
 } from './format';
 
@@ -50,5 +52,22 @@ describe('formatCompactDuration', () => {
   it('switches to whole hours from 10h', () => {
     expect(formatCompactDuration(194)).toBe('3h 14m');
     expect(formatCompactDuration(6000)).toBe('100h');
+  });
+});
+
+describe('durationAxisRange', () => {
+  it('uses four round steps from zero', () => {
+    expect(durationAxisRange(326)).toEqual({ max: 480, step: 120 });
+    expect(durationAxisRange(25)).toEqual({ max: 40, step: 10 });
+    expect(durationAxisRange(7620)).toEqual({ max: 12000, step: 3000 });
+    expect(durationAxisRange(240)).toEqual({ max: 240, step: 60 });
+  });
+});
+
+describe('formatPercentDelta', () => {
+  it('shows direction and one decimal', () => {
+    expect(formatPercentDelta(-13.386)).toBe('↓ 13.4%');
+    expect(formatPercentDelta(5)).toBe('↑ 5%');
+    expect(formatPercentDelta(0.01)).toBe('0%');
   });
 });

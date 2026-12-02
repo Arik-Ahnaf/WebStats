@@ -6,22 +6,28 @@ import { Select } from '@/components/Select';
 import { SettingCard } from '@/components/SettingCard';
 import { TextInput } from '@/components/TextInput';
 import { Toggle } from '@/components/Toggle';
+import { useStoredSettings } from '@/hooks/useStoredSettings';
 import { normalizeDomain } from '@/utils/limits';
-import { appSettings, themeOptions, type AppSettings } from '@/utils/mock-data';
+import { normalizeAppearanceSettings, themeOptions } from '@/utils/settings/appearance';
+import { appearanceSettingsItem, trackingSettingsItem } from '@/utils/settings/items';
+import { normalizeTrackingSettings, type TrackingSettings } from '@/utils/tracking/settings';
 import styles from './SettingsPage.module.css';
 
 /**
- * General settings. UI only: changes live in component state and reset when
- * the popup closes, until storage is wired up.
+ * General settings, saved to `browser.storage.local` on every change. The
+ * background applies tracking changes immediately. Only the dark theme
+ * exists so far, so the theme choice is saved but does not change the look.
  */
 export function SettingsPage() {
   const ids = useId();
-  const [settings, setSettings] = useState<AppSettings>(appSettings);
+  const [tracking, setTracking] = useStoredSettings(trackingSettingsItem, normalizeTrackingSettings);
+  const [appearance, setAppearance] = useStoredSettings(appearanceSettingsItem, normalizeAppearanceSettings);
   const [domain, setDomain] = useState('');
   const [domainError, setDomainError] = useState(false);
 
-  const update = (patch: Partial<AppSettings>) => setSettings((s) => ({ ...s, ...patch }));
-  const { excludedSites } = settings;
+  if (!tracking || !appearance) return null;
+  const update = (patch: Partial<TrackingSettings>) => setTracking((s) => ({ ...s, ...patch }));
+  const { excludedSites } = tracking;
 
   function addExcluded() {
     const normalized = normalizeDomain(domain);
@@ -49,8 +55,8 @@ export function SettingsPage() {
           controlAlign="center"
           control={
             <Toggle
-              checked={settings.trackingEnabled}
-              onChange={(trackingEnabled) => update({ trackingEnabled })}
+              checked={tracking.enabled}
+              onChange={(enabled) => update({ enabled })}
               aria-label="Enable tracking"
             />
           }
@@ -59,9 +65,9 @@ export function SettingsPage() {
         <SettingCard className={styles.card} title="Theme" description="Choose how WebStats looks.">
           <Select
             className={styles.themeSelect}
-            value={settings.theme}
+            value={appearance.theme}
             options={themeOptions}
-            onChange={(theme) => update({ theme })}
+            onChange={(theme) => setAppearance((s) => ({ ...s, theme }))}
             aria-label="Theme"
           />
         </SettingCard>
