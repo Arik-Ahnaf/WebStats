@@ -79,6 +79,13 @@ export interface TrackingServiceDeps {
   getSettings(): Promise<unknown>;
   /** Calls back with the new value whenever the stored settings change. */
   watchSettings(callback: (value: unknown) => void): void;
+  /**
+   * Return true to not count time on `domain` right now, such as while
+   * Attention Guard blocks it and the user is looking at the overlay.
+   */
+  isPaused?(domain: string): boolean | Promise<boolean>;
+  /** Called after a refresh that saved time for `domains`, such as to check limits. */
+  onTracked?(domains: string[]): void;
   now?: () => number;
   onError?: (error: unknown) => void;
 }
@@ -170,11 +177,18 @@ export class TrackingService {
     this.state ??= await this.deps.store.load();
     this.freshStart ??= await this.detectFreshStart();
 
-    const domain = await observeActiveDomain(this.api, settings);
+    let domain = await observeActiveDomain(this.api, settings);
+    if (domain !== null && (await this.deps.isPaused?.(domain))) domain = null;
     const result = step(this.state, { now: this.now(), domain, freshStart: this.freshStart });
     if (result.changed) await this.deps.store.commit(result.state, result.deltas);
     this.state = result.state;
     this.freshStart = false;
+
+    if (result.changed && this.deps.onTracked) {
+      const domains = new Set(result.deltas.map((d) => d.domain));
+      if (result.state.session) domains.add(result.state.session.domain);
+      if (domains.size > 0) this.deps.onTracked([...domains]);
+    }
 
     await this.syncWakeups(result.state.session !== null);
   }

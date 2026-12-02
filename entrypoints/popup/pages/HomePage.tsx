@@ -8,9 +8,11 @@ import { SiteUsageRow } from '@/components/SiteUsageRow';
 import { useStoredSettings } from '@/hooks/useStoredSettings';
 import { useUsage } from '@/hooks/useUsage';
 import { formatDuration, formatPercentChange } from '@/utils/format';
-import { minutesRemainingToday } from '@/utils/limits';
+import { todaysRules } from '@/utils/guard/evaluate';
+import { restoreGuardState } from '@/utils/guard/state';
+import { limitRules, minutesLeft } from '@/utils/limits';
 import { normalizeGuardSettings } from '@/utils/settings/guard';
-import { guardSettingsItem } from '@/utils/settings/items';
+import { guardSettingsItem, guardStateItem } from '@/utils/settings/items';
 import { buildHomeData, homeSpan } from '@/utils/stats/views';
 import styles from './HomePage.module.css';
 
@@ -22,8 +24,14 @@ interface HomePageProps {
 export function HomePage({ onViewAll, onOpenGuard }: HomePageProps) {
   const usage = useUsage('home', homeSpan);
   const [guard] = useStoredSettings(guardSettingsItem, normalizeGuardSettings);
+  const [guardToday] = useStoredSettings(guardStateItem, restoreGuardState);
   const data = useMemo(() => (usage ? buildHomeData(usage.records, usage.clock) : null), [usage]);
-  if (!data || !guard) return null;
+  if (!data || !guard || !usage) return null;
+
+  // The limits in force today, as the guard applies them (see `utils/guard/evaluate.ts`).
+  const today = guardToday?.day === usage.clock.today ? guardToday : null;
+  const rules = today ? todaysRules(today.limits, guard) : limitRules(guard);
+  const minutesRemaining = minutesLeft(rules, data.minutesByDomain, today?.exhausted);
 
   const { totalMinutes, hourlyMinutes, changeVsYesterday, topSites } = data;
   const topMinutes = Math.max(0, ...topSites.map((s) => s.minutes));
@@ -58,7 +66,7 @@ export function HomePage({ onViewAll, onOpenGuard }: HomePageProps) {
       <div className={styles.guard}>
         <GuardStatus
           active={guard.enabled}
-          minutesRemaining={minutesRemainingToday(guard, data.minutesByDomain)}
+          minutesRemaining={minutesRemaining}
           onClick={onOpenGuard}
         />
       </div>
