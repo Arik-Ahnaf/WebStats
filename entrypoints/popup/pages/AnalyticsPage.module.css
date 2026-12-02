@@ -55,6 +55,12 @@
   margin-top: 8px;
 }
 
+.empty {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--muted-color);
+}
+
 .button {
   width: calc(100% - 28px);
   margin: 14px 14px 0;

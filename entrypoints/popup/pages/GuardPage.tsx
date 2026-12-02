@@ -9,18 +9,19 @@ import { SettingCard, SettingRow } from '@/components/SettingCard';
 import { TextInput } from '@/components/TextInput';
 import { Toggle } from '@/components/Toggle';
 import { WebsiteLimitCard } from '@/components/WebsiteLimitCard';
+import { useStoredSettings } from '@/hooks/useStoredSettings';
 import { effectiveLimit, minuteOptions, normalizeDomain } from '@/utils/limits';
-import { groupSuggestions, guardSettings, type GuardSettings } from '@/utils/mock-data';
+import { groupSuggestions, normalizeGuardSettings, type GuardSettings } from '@/utils/settings/guard';
+import { guardSettingsItem } from '@/utils/settings/items';
 import styles from './GuardPage.module.css';
 
 /**
- * Attention Guard settings. UI only: changes live in component state and
- * reset when the popup closes, until storage is wired up.
+ * Attention Guard settings, saved to `browser.storage.local` on every change.
+ * Blocking itself is not built yet.
  */
 export function GuardPage() {
   const ids = useId();
-  const [settings, setSettings] = useState<GuardSettings>(guardSettings);
-  const { groups, sites, sharedLimitsEnabled } = settings;
+  const [stored, setStored] = useStoredSettings(guardSettingsItem, normalizeGuardSettings);
 
   const [groupName, setGroupName] = useState('');
   const [groupMinutes, setGroupMinutes] = useState('60');
@@ -31,7 +32,10 @@ export function GuardPage() {
   const [siteGroup, setSiteGroup] = useState('');
   const [domainError, setDomainError] = useState(false);
 
-  const update = (patch: Partial<GuardSettings>) => setSettings((s) => ({ ...s, ...patch }));
+  if (!stored) return null;
+  const settings = stored;
+  const { groups, sites, sharedLimitsEnabled } = settings;
+  const update = (patch: Partial<GuardSettings>) => setStored((s) => ({ ...s, ...patch }));
 
   function addGroup() {
     const name = groupName.trim();

@@ -3,7 +3,8 @@ import styles from './GuardStatus.module.css';
 
 interface GuardStatusProps {
   active: boolean;
-  minutesRemaining: number;
+  /** Smallest time left today across the limits, or null when no limit is set. */
+  minutesRemaining: number | null;
   onClick?: () => void;
 }
 
@@ -14,7 +15,11 @@ export function GuardStatus({ active, minutesRemaining, onClick }: GuardStatusPr
       <span className={styles.text}>
         <span className={styles.title}>Attention Guard</span>
         <span className={styles.remaining}>
-          {active ? `${formatDuration(minutesRemaining)} remaining` : 'No limits today'}
+          {!active
+            ? 'No limits today'
+            : minutesRemaining === null
+              ? 'No limits set'
+              : `${formatDuration(minutesRemaining)} remaining`}
         </span>
       </span>
       <span className={active ? styles.active : styles.inactive}>{active ? 'Active' : 'Off'}</span>

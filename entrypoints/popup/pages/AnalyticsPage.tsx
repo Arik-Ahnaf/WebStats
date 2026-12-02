@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { browser } from 'wxt/browser';
 import analyticsIcon from '@/assets/icons/analytics-title.svg';
 import externalLinkIcon from '@/assets/icons/external-link.svg';
@@ -10,9 +10,14 @@ import { Dropdown } from '@/components/Dropdown';
 import { Header } from '@/components/Header';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { TrendChart } from '@/components/TrendChart';
+import { useUsage } from '@/hooks/useUsage';
 import { formatCompactDuration } from '@/utils/format';
-import { analyticsData, rangeOptions, type RangeKey } from '@/utils/mock-data';
+import { rangeOptions, type RangeKey } from '@/utils/stats/periods';
+import { analyticsSpan, buildAnalyticsData } from '@/utils/stats/views';
 import styles from './AnalyticsPage.module.css';
+
+/** Donut colors in rank order: primary, secondary, teal, accent. */
+const SLICE_COLORS = ['#33BBFF', '#A78BFA', '#2DD4BF', '#FFEE33'];
 
 function openDashboard() {
   void browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html') });
@@ -20,7 +25,12 @@ function openDashboard() {
 
 export function AnalyticsPage() {
   const [range, setRange] = useState<RangeKey>('month');
-  const data = analyticsData[range];
+  const usage = useUsage(range, (clock) => analyticsSpan(range, clock));
+  const data = useMemo(() => (usage ? buildAnalyticsData(range, usage.records, usage.clock) : null), [range, usage]);
+  const slices = useMemo(
+    () => data?.topSites.map((s, i) => ({ ...s, color: SLICE_COLORS[i % SLICE_COLORS.length] ?? '#33BBFF' })) ?? [],
+    [data],
+  );
 
   return (
     <div className={styles.page}>
@@ -34,38 +44,46 @@ export function AnalyticsPage() {
         </div>
       </div>
 
-      <Card
-        className={styles.card}
-        title="Time spent by website"
-        subtitle={`Top ${data.topSites.length} websites · ${data.rangeLabel}`}
-      >
-        <div className={styles.donutRow}>
-          <DonutChart slices={data.topSites} caption={`Top ${data.topSites.length} total`} />
-          <ChartLegend
-            items={data.topSites.map((s) => ({
-              name: s.name,
-              value: formatCompactDuration(s.minutes),
-              color: s.color,
-            }))}
-          />
-        </div>
-      </Card>
+      {data && (
+        <>
+          <Card
+            className={styles.card}
+            title="Time spent by website"
+            subtitle={`Top ${slices.length} websites · ${data.rangeLabel}`}
+          >
+            <div className={styles.donutRow}>
+              <DonutChart slices={slices} caption={`Top ${slices.length} total`} />
+              {slices.length > 0 ? (
+                <ChartLegend
+                  items={slices.map((s) => ({ name: s.name, value: formatCompactDuration(s.minutes), color: s.color }))}
+                />
+              ) : (
+                <p className={styles.empty}>No browsing recorded yet.</p>
+              )}
+            </div>
+          </Card>
 
-      <Card className={`${styles.card} ${styles.trendCard}`} title={data.trendTitle} subtitle={data.trendSubtitle}>
-        <div className={styles.trend}>
-          <TrendChart points={data.trend} />
-        </div>
-      </Card>
+          <Card className={`${styles.card} ${styles.trendCard}`} title={data.trendTitle} subtitle={data.trendSubtitle}>
+            <div className={styles.trend}>
+              <TrendChart points={data.trend} />
+            </div>
+          </Card>
 
-      <Card
-        className={`${styles.card} ${styles.visitsCard}`}
-        title="Most visited websites"
-        subtitle={`Top ${data.mostVisited.length} websites · Visit count`}
-      >
-        <div className={styles.bars}>
-          <BarList items={data.mostVisited.map((s) => ({ name: s.name, value: s.visits }))} />
-        </div>
-      </Card>
+          <Card
+            className={`${styles.card} ${styles.visitsCard}`}
+            title="Most visited websites"
+            subtitle={`Top ${data.mostVisited.length} websites · Visit count`}
+          >
+            <div className={styles.bars}>
+              {data.mostVisited.length > 0 ? (
+                <BarList items={data.mostVisited.map((s) => ({ name: s.name, value: s.visits }))} />
+              ) : (
+                <p className={styles.empty}>No visits recorded yet.</p>
+              )}
+            </div>
+          </Card>
+        </>
+      )}
 
       <PrimaryButton className={styles.button} icon={externalLinkIcon} onClick={openDashboard}>
         View data

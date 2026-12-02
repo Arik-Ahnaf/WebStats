@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { effectiveLimit, formatLimit, minuteOptions, normalizeDomain } from './limits';
+import { effectiveLimit, formatLimit, minuteOptions, minutesRemainingToday, normalizeDomain } from './limits';
 
 describe('normalizeDomain', () => {
   it('strips scheme, www, path, port and case', () => {
@@ -49,5 +49,38 @@ describe('effectiveLimit', () => {
     expect(effectiveLimit(null, { minutes: 60, enabled: false }, true)).toEqual({ minutes: null, source: null });
     expect(effectiveLimit(null, socials, false)).toEqual({ minutes: null, source: null });
     expect(effectiveLimit(null, undefined, true)).toEqual({ minutes: null, source: null });
+  });
+});
+
+describe('minutesRemainingToday', () => {
+  const settings = {
+    sharedLimitsEnabled: true,
+    groups: [{ id: 'socials', minutes: 60, enabled: true }],
+    sites: [
+      { domain: 'instagram.com', minutes: 30, groupId: null },
+      { domain: 'facebook.com', minutes: null, groupId: 'socials' },
+      { domain: 'm.reddit.com', minutes: null, groupId: 'socials' },
+      { domain: 'x.com', minutes: 20, groupId: 'socials' },
+    ],
+  };
+
+  it('returns the smallest time left across individual and shared limits', () => {
+    const usage = new Map([
+      ['instagram.com', 12],
+      ['facebook.com', 25],
+      ['reddit.com', 20],
+      ['x.com', 5],
+    ]);
+    // instagram 18 left, x 15 left, socials group (facebook + reddit) 15 left.
+    expect(minutesRemainingToday(settings, usage)).toBe(15);
+    usage.set('facebook.com', 39);
+    expect(minutesRemainingToday(settings, usage)).toBe(1);
+  });
+
+  it('never goes below zero, and ignores group limits that are off', () => {
+    expect(minutesRemainingToday(settings, new Map([['instagram.com', 45]]))).toBe(0);
+    const off = { ...settings, sharedLimitsEnabled: false, sites: settings.sites.filter((s) => s.minutes === null) };
+    expect(minutesRemainingToday(off, new Map())).toBeNull();
+    expect(minutesRemainingToday({ ...settings, sites: [] }, new Map())).toBeNull();
   });
 });

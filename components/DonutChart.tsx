@@ -23,6 +23,7 @@ interface DonutChartProps {
 /** Ring chart of time per site, with the total in the middle. */
 export function DonutChart({ slices, caption, size = 92, innerRatio = 0.7, variant = 'compact' }: DonutChartProps) {
   const total = slices.reduce((sum, s) => sum + s.minutes, 0);
+  const totalLabel = formatCompactDuration(total);
   const option = useMemo(
     () => ({
       animationDuration: 400,
@@ -57,7 +58,7 @@ export function DonutChart({ slices, caption, size = 92, innerRatio = 0.7, varia
     <div className={`${styles.donut} ${variant === 'large' ? styles.large : ''}`} style={{ width: size, height: size }}>
       <EChart option={option} width={size} height={size} ariaLabel="Time spent by website" />
       <div className={styles.center}>
-        <span className={styles.total}>{formatCompactDuration(total)}</span>
+        <span className={`${styles.total} ${totalLabel.length > 4 ? styles.long : ''}`}>{totalLabel}</span>
         <span className={styles.caption}>{caption}</span>
       </div>
     </div>
