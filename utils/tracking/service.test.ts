@@ -110,7 +110,10 @@ describe('TrackingService', () => {
   let service: TrackingService;
   let errors: unknown[];
 
-  function startService(store: TrackerStore = memory.store) {
+  function startService(
+    store: TrackerStore = memory.store,
+    hooks: Pick<ConstructorParameters<typeof TrackingService>[0], 'isPaused' | 'onTracked'> = {},
+  ) {
     service = new TrackingService({
       api: browser.api,
       store,
@@ -118,6 +121,7 @@ describe('TrackingService', () => {
       watchSettings: (cb) => {
         settingsListener = cb;
       },
+      ...hooks,
       onError: (error) => errors.push(error),
     });
     service.start();
@@ -326,4 +330,31 @@ describe('TrackingService', () => {
       db.close();
     }
   });
+
+  it('does not count a site while Attention Guard blocks it, and reports tracked time', async () => {
+    const blocked = new Set<string>();
+    const tracked: string[][] = [];
+    await startService(memory.store, {
+      isPaused: async (domain) => blocked.has(domain),
+      onTracked: (domains) => tracked.push(domains),
+    });
+    await advance(20 * SEC);
+    expect(tracked.at(-1)).toEqual(['youtube.com']);
+
+    // The limit runs out: the overlay is up, so the time on the page is not the site's.
+    blocked.add('youtube.com');
+    await advance(40 * SEC);
+    expect(memory.saved.session).toBeNull();
+    expect(memory.totals()).toEqual({ 'youtube.com': { ms: 25 * SEC, visits: 1 } });
+
+    // Dismissed: counting resumes.
+    blocked.clear();
+    tracked.length = 0;
+    browser.events.activated.fire();
+    await service.settled();
+    await advance(10 * SEC);
+    expect(memory.totals()['youtube.com']?.ms).toBe(35 * SEC);
+    expect(tracked.every((d) => d.includes('youtube.com'))).toBe(true);
+  });
+
 });

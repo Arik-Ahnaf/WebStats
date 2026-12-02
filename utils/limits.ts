@@ -50,33 +50,102 @@ export function effectiveLimit(
   return { minutes: null, source: null };
 }
 
+/** The limit settings the rules below read (the Guard settings, or a day's copy of them). */
+export interface LimitSettings {
+  sharedLimitsEnabled: boolean;
+  groups: { id: string; minutes: number; enabled: boolean }[];
+  sites: { domain: string; minutes: number | null; groupId: string | null }[];
+}
+
+/** One limit in force and the registrable domains whose time counts toward it. */
+export interface LimitRule {
+  /** `site:<domain>` for an individual limit, `group:<id>` for a group's shared limit. */
+  key: string;
+  minutes: number;
+  domains: string[];
+}
+
+export const siteKey = (domain: string) => `site:${domain}`;
+export const groupKey = (groupId: string) => `group:${groupId}`;
+
+/** The domain a guard site's time is grouped under: `m.youtube.com` → `youtube.com`. */
+export function registrableDomain(siteDomain: string): string {
+  return domainForUrl(`https://${siteDomain}/`) ?? siteDomain;
+}
+
 /**
- * Smallest time left today across every limit that applies, in minutes
- * (never below zero), or null when no limit applies. Individual limits count
- * one site's time; a group's shared limit counts the combined time of its
- * sites that fall back to it. Guard sites are matched to usage by the domain
- * their time is grouped under.
+ * The limits that apply, one rule per individual limit and per group in use.
+ * Individual limits count one site's time; a group's shared limit counts the
+ * combined time of its sites that fall back to it. Guard sites are matched to
+ * usage by the domain their time is grouped under.
  */
-export function minutesRemainingToday(
-  settings: {
-    sharedLimitsEnabled: boolean;
-    groups: { id: string; minutes: number; enabled: boolean }[];
-    sites: { domain: string; minutes: number | null; groupId: string | null }[];
-  },
-  minutesByDomain: ReadonlyMap<string, number>,
-): number | null {
-  const used = (domain: string) => minutesByDomain.get(domainForUrl(`https://${domain}/`) ?? domain) ?? 0;
+export function limitRules(settings: LimitSettings): LimitRule[] {
   const groups = new Map(settings.groups.map((g) => [g.id, g]));
-  const groupUse = new Map<string, number>();
-  const left: number[] = [];
+  const rules: LimitRule[] = [];
+  const groupDomains = new Map<string, Set<string>>();
 
   for (const site of settings.sites) {
     const group = site.groupId ? groups.get(site.groupId) : undefined;
     const limit = effectiveLimit(site.minutes, group, settings.sharedLimitsEnabled);
     if (limit.minutes === null) continue;
-    if (limit.source === 'individual') left.push(limit.minutes - used(site.domain));
-    else if (site.groupId) groupUse.set(site.groupId, (groupUse.get(site.groupId) ?? 0) + used(site.domain));
+    const domain = registrableDomain(site.domain);
+    if (limit.source === 'individual') {
+      rules.push({ key: siteKey(site.domain), minutes: limit.minutes, domains: [domain] });
+    } else if (group) {
+      // Two entries of one site (`youtube.com`, `m.youtube.com`) count its time once.
+      const domains = groupDomains.get(group.id) ?? new Set<string>();
+      domains.add(domain);
+      groupDomains.set(group.id, domains);
+    }
   }
-  for (const [id, minutes] of groupUse) left.push((groups.get(id)?.minutes ?? 0) - minutes);
-  return left.length > 0 ? Math.max(0, Math.min(...left)) : null;
+  for (const [id, domains] of groupDomains) {
+    rules.push({ key: groupKey(id), minutes: groups.get(id)?.minutes ?? 0, domains: [...domains] });
+  }
+  return rules;
+}
+
+/**
+ * The stricter of two rule sets: every rule of either, and where both have
+ * the same limit, the lower minutes over the domains of both.
+ */
+export function stricterRules(a: readonly LimitRule[], b: readonly LimitRule[]): LimitRule[] {
+  const byKey = new Map<string, LimitRule>();
+  for (const rule of [...a, ...b]) {
+    const prev = byKey.get(rule.key);
+    byKey.set(
+      rule.key,
+      prev
+        ? {
+            key: rule.key,
+            minutes: Math.min(prev.minutes, rule.minutes),
+            domains: [...new Set([...prev.domains, ...rule.domains])],
+          }
+        : { ...rule, domains: [...rule.domains] },
+    );
+  }
+  return [...byKey.values()];
+}
+
+/** Time counted toward `rule`, in the unit of `byDomain`. */
+export function ruleUsage(rule: LimitRule, byDomain: ReadonlyMap<string, number>): number {
+  return rule.domains.reduce((sum, domain) => sum + (byDomain.get(domain) ?? 0), 0);
+}
+
+/**
+ * Smallest time left across `rules`, in minutes (never below zero), or null
+ * when there are none. Limits in `exhausted` have none left.
+ */
+export function minutesLeft(
+  rules: readonly LimitRule[],
+  minutesByDomain: ReadonlyMap<string, number>,
+  exhausted: readonly string[] = [],
+): number | null {
+  if (rules.length === 0) return null;
+  const left = rules.map((r) => (exhausted.includes(r.key) ? 0 : r.minutes - ruleUsage(r, minutesByDomain)));
+  return Math.max(0, Math.min(...left));
+}
+
+/** Smallest time left today across every limit in `settings`, in minutes, or null when no limit applies. */
+export function minutesRemainingToday(settings: LimitSettings, minutesByDomain: ReadonlyMap<string, number>): number | null {
+  return minutesLeft(limitRules(settings), minutesByDomain);
 }

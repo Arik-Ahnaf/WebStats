@@ -47,9 +47,10 @@ Key browser APIs: `tabs`, `windows` (focus), `idle` (inactivity), `alarms` (dail
 
 **Attention Guard**
 - Supports individual per-site daily limits and shared limits across a group of sites. A site's individual limit overrides its group's limit; a site in a group with no individual limit uses the group's shared limit (only while shared limits and that group are on). See `effectiveLimit` in `utils/limits.ts`.
-- Light Guard: full-screen overlay that can be dismissed once per day per block.
+- Light Guard: full-screen overlay that can be dismissed once per day per block; dismissing lifts that limit's block until the next reset.
 - Aggressive Guard: blocking overlay with no dismissal option.
-- Changes to limits take effect starting the next day; today's limits stay as they were at the last reset.
+- While blocked, the page cannot be used, and reopening or reloading the site shows the overlay again at once.
+- Changes that loosen limits (raising, removing, or turning off a limit, group, or shared limits) take effect starting the next day. New or lowered limits apply at once. Today's limits are the stricter of the limits at the last reset and the current settings (`todaysRules` in `utils/guard/evaluate.ts`).
 - Daily reset time is configurable (default midnight local time).
 - Blocking states and dismissals persist across browser restarts until the next daily reset.
 

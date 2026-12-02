@@ -17,7 +17,9 @@ import styles from './GuardPage.module.css';
 
 /**
  * Attention Guard settings, saved to `browser.storage.local` on every change.
- * Blocking itself is not built yet.
+ * The background enforces them (`utils/guard/`): the switch and mode apply at
+ * once, new or lower limits apply at once, and higher or removed limits wait
+ * for the next daily reset.
  */
 export function GuardPage() {
   const ids = useId();

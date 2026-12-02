@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { effectiveLimit, formatLimit, minuteOptions, minutesRemainingToday, normalizeDomain } from './limits';
+import {
+  effectiveLimit,
+  formatLimit,
+  limitRules,
+  minuteOptions,
+  minutesLeft,
+  minutesRemainingToday,
+  normalizeDomain,
+  stricterRules,
+} from './limits';
 
 describe('normalizeDomain', () => {
   it('strips scheme, www, path, port and case', () => {
@@ -82,5 +91,57 @@ describe('minutesRemainingToday', () => {
     const off = { ...settings, sharedLimitsEnabled: false, sites: settings.sites.filter((s) => s.minutes === null) };
     expect(minutesRemainingToday(off, new Map())).toBeNull();
     expect(minutesRemainingToday({ ...settings, sites: [] }, new Map())).toBeNull();
+  });
+});
+
+describe('limitRules', () => {
+  it('makes one rule per individual limit and per group in use, by registrable domain', () => {
+    expect(
+      limitRules({
+        sharedLimitsEnabled: true,
+        groups: [
+          { id: 'socials', minutes: 60, enabled: true },
+          { id: 'off', minutes: 5, enabled: false },
+        ],
+        sites: [
+          { domain: 'm.youtube.com', minutes: 30, groupId: null },
+          { domain: 'facebook.com', minutes: null, groupId: 'socials' },
+          { domain: 'www.facebook.com', minutes: null, groupId: 'socials' },
+          { domain: 'old.reddit.com', minutes: null, groupId: 'socials' },
+          { domain: 'x.com', minutes: 20, groupId: 'socials' },
+          { domain: 'tiktok.com', minutes: null, groupId: 'off' },
+        ],
+      }),
+    ).toEqual([
+      { key: 'site:m.youtube.com', minutes: 30, domains: ['youtube.com'] },
+      { key: 'site:x.com', minutes: 20, domains: ['x.com'] },
+      { key: 'group:socials', minutes: 60, domains: ['facebook.com', 'reddit.com'] },
+    ]);
+  });
+});
+
+describe('stricterRules', () => {
+  it('keeps every rule of both, with the lower minutes where both have one', () => {
+    const a = [
+      { key: 'site:a.com', minutes: 30, domains: ['a.com'] },
+      { key: 'group:g', minutes: 60, domains: ['b.com'] },
+    ];
+    const b = [
+      { key: 'site:a.com', minutes: 90, domains: ['a.com'] },
+      { key: 'group:g', minutes: 45, domains: ['c.com'] },
+      { key: 'site:d.com', minutes: 5, domains: ['d.com'] },
+    ];
+    expect(stricterRules(a, b)).toEqual([
+      { key: 'site:a.com', minutes: 30, domains: ['a.com'] },
+      { key: 'group:g', minutes: 45, domains: ['b.com', 'c.com'] },
+      { key: 'site:d.com', minutes: 5, domains: ['d.com'] },
+    ]);
+  });
+
+  it('counts used-up limits as having no time left', () => {
+    const rules = [{ key: 'site:a.com', minutes: 30, domains: ['a.com'] }];
+    expect(minutesLeft(rules, new Map([['a.com', 10]]))).toBe(20);
+    expect(minutesLeft(rules, new Map([['a.com', 10]]), ['site:a.com'])).toBe(0);
+    expect(minutesLeft([], new Map())).toBeNull();
   });
 });
