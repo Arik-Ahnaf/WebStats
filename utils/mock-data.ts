@@ -1,6 +1,7 @@
 /**
- * Mock data for the UI. There is no tracking backend yet; these values match
- * the WebStats design so the popup can be reviewed against it.
+ * Mock data for the UI. The UI is not wired to the tracking backend
+ * (`utils/tracking/`) yet; these values match the WebStats design so the
+ * popup can be reviewed against it.
  */
 
 export const colors = {

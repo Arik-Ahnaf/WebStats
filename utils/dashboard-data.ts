@@ -1,6 +1,7 @@
 /**
- * Mock data for the full-page dashboard. There is no tracking backend yet;
- * the "This month" values match the WebStats design (November, 110h).
+ * Mock data for the full-page dashboard. The UI is not wired to the tracking
+ * backend (`utils/tracking/`) yet; the "This month" values match the WebStats
+ * design (November, 110h).
  */
 import { guardSettings, homeData, rangeOptions, type RangeKey } from './mock-data';
 

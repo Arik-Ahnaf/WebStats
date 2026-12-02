@@ -23,11 +23,12 @@ Versions marked (planned) are not installed yet; the rest are in `package.json`.
 | UI | React + Vite (bundled by WXT), CSS modules | React 19 |
 | Font | DM Sans, bundled locally via `@fontsource/dm-sans` | 5.x |
 | Charts | Apache ECharts (`echarts`, tree-shaken imports, SVG renderer) | 6.x |
-| Historical data | IndexedDB (via a thin wrapper such as `idb`) | (planned) |
+| Historical data | IndexedDB via `idb` (`utils/tracking/usage-db.ts`) | idb 8.x |
+| Domain grouping | `tldts` (Public Suffix List, private section included) | 7.x |
 | Settings and guard state | `browser.storage.local` (via WXT `storage`) | |
 | Package manager | npm | bundled with Node.js |
 | Runtime for tooling | Node.js | 20 LTS or newer |
-| Unit tests | Vitest; WXT fake browser (`wxt/testing`) + `fake-indexeddb` (planned) | Vitest 3 |
+| Unit tests | Vitest + `fake-indexeddb`; browser APIs as small injected fakes (or the WXT fake browser, `wxt/testing`) | Vitest 3 |
 | E2E tests | Playwright (Chromium, unpacked extension) | (planned) |
 
 Key browser APIs: `tabs`, `windows` (focus), `idle` (inactivity), `alarms` (daily reset and periodic flush), `storage`, and content scripts for the guard overlay.
@@ -36,7 +37,7 @@ Key browser APIs: `tabs`, `windows` (focus), `idle` (inactivity), `alarms` (dail
 
 **Tracking**
 - Count time only for the active tab of the focused browser window. Time stops when the window loses focus, the tab changes, or the browser is minimized.
-- Group usage by domain, not URL. Subdomains and paths of one site roll up to the same domain entry; decide and document the grouping rule (for example registrable domain via the Public Suffix List) in code and tests.
+- Group usage by domain, not URL. Subdomains and paths of one site roll up to the same domain entry: the registrable domain from the Public Suffix List, private suffixes included (`alice.github.io` stays separate from `bob.github.io`). The rule is documented in `utils/tracking/domain.ts`.
 - Optional inactivity detection with a configurable threshold, default 60 seconds. When idle, pause tracking; resume on activity.
 - The MV3 background can be suspended at any time. Persist the in-progress session often enough that a suspend, crash, or restart loses at most a few seconds, and recover cleanly on startup.
 
