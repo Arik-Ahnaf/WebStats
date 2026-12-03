@@ -50,7 +50,7 @@ Key browser APIs: `tabs`, `windows` (focus), `idle` (inactivity), `alarms` (dail
 - Light Guard: full-screen overlay that can be dismissed once per day per block; dismissing lifts that limit's block until the next reset.
 - Aggressive Guard: blocking overlay with no dismissal option.
 - While blocked, the page cannot be used, and reopening or reloading the site shows the overlay again at once.
-- Changes that loosen limits (raising, removing, or turning off a limit, group, or shared limits) take effect starting the next day. New or lowered limits apply at once. Today's limits are the stricter of the limits at the last reset and the current settings (`todaysRules` in `utils/guard/evaluate.ts`).
+- Changes that loosen limits (raising, removing, or turning off a limit, group, or shared limits, or switching from Aggressive to Light mode) take effect starting the next day. Turning the whole guard off applies at once, after a confirmation prompt. New or lowered limits apply at once. Today's limits are the stricter of the limits at the last reset and the current settings (`todaysRules` in `utils/guard/evaluate.ts`).
 - Daily reset time is configurable (default midnight local time).
 - Blocking states and dismissals persist across browser restarts until the next daily reset.
 

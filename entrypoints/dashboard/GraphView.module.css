@@ -295,3 +295,30 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Tooltip over the disabled Custom range button (disabled buttons get no hover events). */
+.tooltipWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.tooltipWrap::after {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 10;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--fg-color);
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--bg-color);
+  content: attr(data-tooltip);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.tooltipWrap:hover::after {
+  opacity: 1;
+}

@@ -101,9 +101,11 @@ export function App() {
                   </button>
                 ))}
                 {/* Custom date ranges are not built yet; the option is here to match the design. */}
-                <button type="button" aria-pressed={false} disabled title="Coming soon">
-                  Custom
-                </button>
+                <span className={graphStyles.tooltipWrap} data-tooltip="Custom ranges will be implemented soon">
+                  <button type="button" aria-pressed={false} disabled aria-label="Custom (will be implemented soon)">
+                    Custom
+                  </button>
+                </span>
               </div>
             </header>
             {graph && <GraphView data={graph} />}

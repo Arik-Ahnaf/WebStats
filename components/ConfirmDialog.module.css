@@ -1,0 +1,61 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 320px;
+  padding: 20px;
+  border: 1px solid var(--neutral-color);
+  border-radius: 12px;
+  background: var(--bg-color);
+  color: var(--fg-color);
+}
+
+.title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.message {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted-color);
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.buttons button {
+  flex: 1;
+  height: 38px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancel {
+  border: 0;
+  background: var(--primary-color);
+  color: var(--on-primary-color);
+}
+
+.confirm {
+  border: 1px solid var(--error-color);
+  background: none;
+  color: var(--danger-text-color);
+}
