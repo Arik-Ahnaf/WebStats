@@ -82,3 +82,6 @@
 - **Files:** styles/global.css, utils/theme/palette.ts, hooks/useTheme.tsx, components/Icon.tsx, chart components, dashboard Sidebar and GraphView, popup main, Analytics and Permission Prompt pages
 - **Verified:** `npm run compile` clean; `npm test` 145/145 pass; Chrome and Firefox MV3 builds succeed; Playwright Chromium screenshots of the popup and dashboard in light.
 - **Limitations:** The design has no light frame for the full-page dashboard, so it uses the popup's light tokens. The guard overlay keeps its own colours. Select chevrons stay grey in both themes.
+
+## 2026-12-03 15:30 UTC — About page in the dashboard
+- Added `entrypoints/dashboard/AboutView.tsx` (+ CSS module) from the FigCraft "About Page" frame: story card and four social cards. Replaces the About placeholder; uses theme variables so dark and light both work.

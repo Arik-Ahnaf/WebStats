@@ -9,6 +9,7 @@ import { normalizeGuardSettings } from '@/utils/settings/guard';
 import { guardSettingsItem } from '@/utils/settings/items';
 import { rangeOptions, type RangeKey } from '@/utils/stats/periods';
 import { buildDashboardData, dashboardSpan, summarize } from '@/utils/stats/views';
+import { AboutView } from './AboutView';
 import { GraphView } from './GraphView';
 import { Sidebar, type ViewKey } from './Sidebar';
 import styles from './App.module.css';
@@ -76,16 +77,11 @@ export function App() {
             </header>
             {data && <GraphView data={data} />}
           </>
+        ) : view === 'about' ? (
+          <AboutView />
         ) : (
           <div className={styles.placeholder}>
-            {view === 'dashboard' ? (
-              <ComingSoon title="Dashboard" message="This section is not designed yet. Open Graph for your analytics." />
-            ) : (
-              <ComingSoon
-                title="About WebStats"
-                message="Privacy-focused time tracking. All of your data stays on this device."
-              />
-            )}
+            <ComingSoon title="Dashboard" message="This section is not designed yet. Open Graph for your analytics." />
           </div>
         )}
       </main>
