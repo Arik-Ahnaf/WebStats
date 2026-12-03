@@ -1,0 +1,17 @@
+# Changelog
+
+## [1.0.0] - 2026-12-03
+
+### Added
+- Time tracking for the active tab of the focused window, grouped by website, with pause on inactivity and recovery after a browser restart
+- Toolbar popup with Home, Analytics, Attention Guard and Settings pages
+- Full-page view with a Dashboard (summary cards, browsing activity, time by website, most visited), a Graph page (when-you-browse heatmap, site trends, all-websites table) and an About page
+- Attention Guard with per-site and shared group daily limits, in Light (dismissible once a day) or Aggressive (no dismissal) mode
+- Confirmation prompt before turning Attention Guard off
+- Switching from Aggressive to Light mode now waits for the next daily reset
+- Light theme alongside the default dark theme
+- First-run permission prompt
+- README with install steps for Chromium browsers and Firefox
+
+### Fixed
+- Full-page view now scales to the window so nothing overflows
