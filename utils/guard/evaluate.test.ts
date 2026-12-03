@@ -153,7 +153,7 @@ describe('evaluateGuard', () => {
     });
   });
 
-  it('applies the on/off switch and the mode at once, keeping used-up limits', () => {
+  it('applies the on/off switch and Aggressive mode at once, keeping used-up limits', () => {
     const s = settings();
     const blocked = run(null, s, { 'instagram.com': 31 });
     const off = run(blocked, { ...s, enabled: false }, { 'instagram.com': 31 });
@@ -163,6 +163,16 @@ describe('evaluateGuard', () => {
     const on = run(off, { ...s, mode: 'aggressive' }, {});
     expect(on.mode).toBe('aggressive');
     expect(on.blocked).toEqual(blocked.blocked);
+  });
+
+  it('applies Aggressive mode at once but waits for the reset to go back to Light', () => {
+    const s = settings();
+    const aggressive = run(null, { ...s, mode: 'aggressive' }, { 'instagram.com': 31 });
+    const light = run(aggressive, { ...s, mode: 'light' }, { 'instagram.com': 31 });
+    expect(light.mode).toBe('aggressive');
+    expect(dismissBlock(light, 'site:instagram.com', 'instagram.com', NOON)).toBeNull();
+    const tomorrow = run(light, { ...s, mode: 'light' }, {}, NOON + 24 * 60 * MIN);
+    expect(tomorrow.mode).toBe('light');
   });
 
   it('survives a browser restart through storage', () => {

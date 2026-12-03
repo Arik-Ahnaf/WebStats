@@ -8,7 +8,8 @@
  *   that copy and the current settings applies: a new or lowered limit counts
  *   at once, while raising, removing or turning off a limit waits for the
  *   next reset, so a block cannot be undone by editing limits. The guard's
- *   on/off switch and its mode apply at once.
+ *   on/off switch applies at once. Its mode follows the same rule: moving to
+ *   Aggressive applies at once, moving back to Light waits for the next reset.
  * - A site's individual limit counts that site's time; a group's shared limit
  *   counts the combined time of the group's sites that fall back to it (see
  *   `effectiveLimit`). Sites are matched to usage by registrable domain, so a
@@ -100,7 +101,7 @@ export function evaluateGuard(prev: GuardState | null, input: GuardInput): Guard
     exhausted: [...exhausted].sort(),
     dismissed,
     enabled: settings.enabled,
-    mode: settings.mode,
+    mode: carried && prev?.mode === 'aggressive' ? 'aggressive' : settings.mode,
     blocked,
   };
 }

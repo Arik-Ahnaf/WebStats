@@ -11,10 +11,12 @@ interface GuardModePickerProps {
   value: GuardMode;
   onChange: (mode: GuardMode) => void;
   disabled?: boolean;
+  /** Shown instead of the mode's help line, such as a pending change. */
+  note?: string;
 }
 
 /** Two-option switch between Light and Aggressive guard, with a line explaining the choice. */
-export function GuardModePicker({ value, onChange, disabled }: GuardModePickerProps) {
+export function GuardModePicker({ value, onChange, disabled, note }: GuardModePickerProps) {
   const help = modes.find((m) => m.value === value)?.help ?? '';
   return (
     <div className={styles.wrap}>
@@ -36,7 +38,7 @@ export function GuardModePicker({ value, onChange, disabled }: GuardModePickerPr
           );
         })}
       </div>
-      <p className={styles.help}>{help}</p>
+      <p className={styles.help}>{note ?? help}</p>
     </div>
   );
 }

@@ -12,18 +12,23 @@ import { WebsiteLimitCard } from '@/components/WebsiteLimitCard';
 import { useStoredSettings } from '@/hooks/useStoredSettings';
 import { effectiveLimit, minuteOptions, normalizeDomain } from '@/utils/limits';
 import { groupSuggestions, normalizeGuardSettings, type GuardSettings } from '@/utils/settings/guard';
-import { guardSettingsItem } from '@/utils/settings/items';
+import { restoreGuardState } from '@/utils/guard/state';
+import { guardSettingsItem, guardStateItem } from '@/utils/settings/items';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import styles from './GuardPage.module.css';
 
 /**
  * Attention Guard settings, saved to `browser.storage.local` on every change.
- * The background enforces them (`utils/guard/`): the switch and mode apply at
- * once, new or lower limits apply at once, and higher or removed limits wait
+ * The background enforces them (`utils/guard/`): the switch applies at once
+ * (turning it off asks first), Aggressive mode applies at once and Light mode
+ * waits for the next daily reset, new or lower limits apply at once, and higher or removed limits wait
  * for the next daily reset.
  */
 export function GuardPage() {
   const ids = useId();
   const [stored, setStored] = useStoredSettings(guardSettingsItem, normalizeGuardSettings);
+  const [guardToday] = useStoredSettings(guardStateItem, restoreGuardState);
+  const [confirmOff, setConfirmOff] = useState(false);
 
   const [groupName, setGroupName] = useState('');
   const [groupMinutes, setGroupMinutes] = useState('60');
@@ -102,10 +107,36 @@ export function GuardPage() {
           title="Enable guard"
           description="Turn configured limits on or off."
           control={
-            <Toggle checked={settings.enabled} onChange={(enabled) => update({ enabled })} aria-label="Enable guard" />
+            <Toggle
+              checked={settings.enabled}
+              onChange={(enabled) => (enabled ? update({ enabled }) : setConfirmOff(true))}
+              aria-label="Enable guard"
+            />
           }
         >
-          <GuardModePicker value={settings.mode} disabled={!settings.enabled} onChange={(mode) => update({ mode })} />
+          <GuardModePicker
+            value={settings.mode}
+            disabled={!settings.enabled}
+            onChange={(mode) => update({ mode })}
+            note={
+              settings.enabled && settings.mode === 'light' && guardToday?.mode === 'aggressive'
+                ? 'Light mode starts after the next daily reset. Aggressive stays on until then.'
+                : undefined
+            }
+          />
+          {confirmOff && (
+            <ConfirmDialog
+              title="Turn off Attention Guard?"
+              message="Your limits stop protecting your time right away. Only turn the guard off if it is absolutely necessary."
+              cancelLabel="Keep guard on"
+              confirmLabel="Turn off anyway"
+              onCancel={() => setConfirmOff(false)}
+              onConfirm={() => {
+                setConfirmOff(false);
+                update({ enabled: false });
+              }}
+            />
+          )}
         </SettingCard>
 
         <SettingCard className={styles.sharedCard} title="Shared limits">

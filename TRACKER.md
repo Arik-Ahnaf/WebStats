@@ -90,3 +90,9 @@
 - The old Graph content (summary cards, activity chart, time by site, most visited) is now the Dashboard view (`DashboardView.tsx`), the default section.
 - New Graph view: weekday × two-hour heatmap with a busiest-slot insight, top-4 site trend lines (`SiteTrendsChart`), and an all-websites table (time, visits, avg. session, change vs. previous period) with sort and show-all. Data from `utils/stats/graph.ts`.
 - Day/Week/Month/Year switch on the Graph page; Custom is shown disabled until custom ranges exist. Sidebar icons now tint with the active state.
+
+## 2026-12-03 16:00 UTC — 1.0.0 pre-ship changes
+- Version bumped to 1.0.0; README.md added with description and install steps for Chromium browsers and Firefox.
+- Turning Attention Guard off now asks for confirmation (`components/ConfirmDialog.tsx`): "Keep guard on" / "Turn off anyway".
+- Switching from Aggressive to Light mode waits for the next daily reset (`evaluateGuard` keeps today's Aggressive mode); the Guard page says so. Aggressive still applies at once.
+- Graph page: the disabled Custom range button shows a "will be implemented soon" tooltip.
