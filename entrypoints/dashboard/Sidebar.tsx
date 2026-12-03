@@ -1,3 +1,8 @@
+import { Icon } from '@/components/Icon';
+import { useStoredSettings } from '@/hooks/useStoredSettings';
+import { useResolvedTheme } from '@/hooks/useTheme';
+import { normalizeAppearanceSettings } from '@/utils/settings/appearance';
+import { appearanceSettingsItem } from '@/utils/settings/items';
 import dashboardIcon from '@/assets/icons/sidebar-dashboard.svg';
 import githubIcon from '@/assets/icons/github.svg';
 import aboutIcon from '@/assets/icons/sidebar-about.svg';
@@ -28,6 +33,9 @@ const navItems: { key: ViewKey; label: string; icon: string }[] = [
 
 /** Left navigation panel of the full-page view. */
 export function Sidebar({ view, onViewChange, periodLabel, totalMinutes, guardActive }: SidebarProps) {
+  const [, setAppearance] = useStoredSettings(appearanceSettingsItem, normalizeAppearanceSettings);
+  const nextTheme = useResolvedTheme() === 'dark' ? 'light' : 'dark';
+  const themeLabel = `Switch to ${nextTheme} theme`;
   return (
     <aside className={styles.panel}>
       <div className={styles.brand}>
@@ -51,7 +59,11 @@ export function Sidebar({ view, onViewChange, periodLabel, totalMinutes, guardAc
             >
               {active && <span className={styles.indicator} aria-hidden="true" />}
               <span className={styles.navIcon} aria-hidden="true">
-                <img src={item.icon} width={24} height={24} alt="" />
+                {item.key === 'graph' ? (
+                  <img src={item.icon} width={24} height={24} alt="" />
+                ) : (
+                  <Icon src={item.icon} size={24} color="var(--muted-color)" />
+                )}
               </span>
               <span className={styles.navLabel}>{item.label}</span>
               {active && (
@@ -84,14 +96,20 @@ export function Sidebar({ view, onViewChange, periodLabel, totalMinutes, guardAc
 
       <div className={styles.footer}>
         <a className={styles.github} href={repositoryUrl} target="_blank" rel="noreferrer">
-          <img src={githubIcon} width={24} height={24} alt="" />
+          <Icon src={githubIcon} size={24} />
           <span className={styles.githubLabel}>GitHub</span>
           <span className={styles.external} aria-hidden="true">
             ↗
           </span>
         </a>
-        <button type="button" className={styles.theme} aria-label="Theme (coming soon)" title="Theme (coming soon)">
-          <img src={lightbulbIcon} width={24} height={24} alt="" />
+        <button
+          type="button"
+          className={styles.theme}
+          aria-label={themeLabel}
+          title={themeLabel}
+          onClick={() => setAppearance((s) => ({ ...s, theme: nextTheme }))}
+        >
+          <Icon src={lightbulbIcon} size={24} />
         </button>
       </div>
     </aside>

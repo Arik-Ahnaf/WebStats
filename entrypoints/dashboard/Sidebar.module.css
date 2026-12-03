@@ -60,7 +60,7 @@
 }
 
 .navItem:hover {
-  background: #3d3d3d;
+  background: var(--hover-color);
 }
 
 .navActive,

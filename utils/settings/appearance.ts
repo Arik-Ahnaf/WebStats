@@ -1,7 +1,7 @@
 /**
  * Appearance settings. Stored in `browser.storage.local` under
- * `settings.appearance` (see `items.ts`). Only the dark theme exists so far,
- * so the choice is saved but does not change the look yet.
+ * `settings.appearance` (see `items.ts`). `ThemeProvider` in
+ * `hooks/useTheme.tsx` applies it to the popup and dashboard.
  */
 
 export type ThemeKey = 'dark' | 'light' | 'system';

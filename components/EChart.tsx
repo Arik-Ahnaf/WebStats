@@ -1,3 +1,4 @@
+import type { Palette } from '@/utils/theme/palette';
 import { useEffect, useRef } from 'react';
 import * as echarts from 'echarts/core';
 import { LineChart, PieChart } from 'echarts/charts';
@@ -60,11 +61,11 @@ export function EChart({ option, width, height, className, ariaLabel, onRender }
 }
 
 /** Shared tooltip look for every chart. */
-export const tooltipStyle = {
-  backgroundColor: '#333333',
-  borderColor: '#595959',
+export const tooltipStyle = (palette: Palette) => ({
+  backgroundColor: palette.bg,
+  borderColor: palette.neutral,
   borderWidth: 1,
   padding: [4, 8],
-  textStyle: { color: '#F2F2F2', fontSize: 11, fontFamily: 'DM Sans, sans-serif' },
+  textStyle: { color: palette.fg, fontSize: 11, fontFamily: 'DM Sans, sans-serif' },
   extraCssText: 'border-radius: 6px; box-shadow: none;',
-};
+});

@@ -15,8 +15,7 @@ import styles from './SettingsPage.module.css';
 
 /**
  * General settings, saved to `browser.storage.local` on every change. The
- * background applies tracking changes immediately. Only the dark theme
- * exists so far, so the theme choice is saved but does not change the look.
+ * background applies tracking changes immediately; the theme applies at once.
  */
 export function SettingsPage() {
   const ids = useId();

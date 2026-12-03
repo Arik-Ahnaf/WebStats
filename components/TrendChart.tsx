@@ -1,3 +1,4 @@
+import { usePalette } from '@/hooks/useTheme';
 import { useMemo } from 'react';
 import { EChart, tooltipStyle } from './EChart';
 import { niceAxisRange } from '@/utils/format';
@@ -13,15 +14,14 @@ interface TrendChartProps {
   height?: number;
 }
 
-const PRIMARY = '#33BBFF';
-const NEUTRAL = '#595959';
-const MUTED = '#BDBDBD';
 const FONT = 'DM Sans, sans-serif';
 /** Inset of the first and last point from the plot edges, in px. */
 const EDGE_INSET = 8;
 
 /** Line and area chart of browsing hours over the last few periods. */
 export function TrendChart({ points, width = 272, height = 136 }: TrendChartProps) {
+  const palette = usePalette();
+  const { primary: PRIMARY, neutral: NEUTRAL, muted: MUTED } = palette;
   const option = useMemo(() => {
     const hours = points.map((p) => Math.round((p.minutes / 60) * 10) / 10);
     const { min, max, step } = niceAxisRange(hours);
@@ -35,7 +35,7 @@ export function TrendChart({ points, width = 272, height = 136 }: TrendChartProp
       animationDuration: 400,
       grid: { ...grid, outerBoundsMode: 'none' },
       tooltip: {
-        ...tooltipStyle,
+        ...tooltipStyle(palette),
         trigger: 'axis',
         axisPointer: { type: 'line', lineStyle: { color: NEUTRAL, width: 1 } },
         formatter: (params: { dataIndex: number }[]) => {
@@ -95,15 +95,15 @@ export function TrendChart({ points, width = 272, height = 136 }: TrendChartProp
               x2: 0,
               y2: 1,
               colorStops: [
-                { offset: 0, color: 'rgba(51, 187, 255, 0.302)' },
-                { offset: 1, color: 'rgba(51, 187, 255, 0.02)' },
+                { offset: 0, color: `${PRIMARY}4D` },
+                { offset: 1, color: `${PRIMARY}05` },
               ],
             },
           },
         },
       ],
     };
-  }, [points, width]);
+  }, [points, width, palette]);
 
   return <EChart option={option} width={width} height={height} ariaLabel="Browsing time trend" />;
 }

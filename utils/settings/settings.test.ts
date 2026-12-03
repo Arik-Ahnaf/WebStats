@@ -45,3 +45,14 @@ describe('normalizeAppearanceSettings', () => {
     expect(normalizeAppearanceSettings(null)).toEqual(DEFAULT_APPEARANCE_SETTINGS);
   });
 });
+
+import { resolveTheme } from '@/utils/theme/palette';
+
+describe('resolveTheme', () => {
+  it('keeps an explicit choice and follows the system for "system"', () => {
+    expect(resolveTheme('dark', true)).toBe('dark');
+    expect(resolveTheme('light', false)).toBe('light');
+    expect(resolveTheme('system', true)).toBe('light');
+    expect(resolveTheme('system', false)).toBe('dark');
+  });
+});
