@@ -46,7 +46,7 @@ describe('normalizeAppearanceSettings', () => {
   });
 });
 
-import { resolveTheme } from '@/utils/theme/palette';
+import { resolveTheme } from '../theme/palette';
 
 describe('resolveTheme', () => {
   it('keeps an explicit choice and follows the system for "system"', () => {

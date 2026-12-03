@@ -59,11 +59,7 @@ export function Sidebar({ view, onViewChange, periodLabel, totalMinutes, guardAc
             >
               {active && <span className={styles.indicator} aria-hidden="true" />}
               <span className={styles.navIcon} aria-hidden="true">
-                {item.key === 'graph' ? (
-                  <img src={item.icon} width={24} height={24} alt="" />
-                ) : (
-                  <Icon src={item.icon} size={24} color="var(--muted-color)" />
-                )}
+                <Icon src={item.icon} size={24} color={active ? 'var(--primary-color)' : 'var(--muted-color)'} />
               </span>
               <span className={styles.navLabel}>{item.label}</span>
               {active && (
