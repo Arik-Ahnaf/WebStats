@@ -40,7 +40,7 @@
 }
 
 .item:hover .pill {
-  background: rgba(35, 86, 108, 0.5);
+  background: var(--nav-hover-color);
 }
 
 .active .pill,

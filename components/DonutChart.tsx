@@ -1,3 +1,4 @@
+import { usePalette } from '@/hooks/useTheme';
 import { useMemo } from 'react';
 import { EChart, tooltipStyle } from './EChart';
 import { formatCompactDuration } from '@/utils/format';
@@ -24,11 +25,12 @@ interface DonutChartProps {
 export function DonutChart({ slices, caption, size = 92, innerRatio = 0.7, variant = 'compact' }: DonutChartProps) {
   const total = slices.reduce((sum, s) => sum + s.minutes, 0);
   const totalLabel = formatCompactDuration(total);
+  const palette = usePalette();
   const option = useMemo(
     () => ({
       animationDuration: 400,
       tooltip: {
-        ...tooltipStyle,
+        ...tooltipStyle(palette),
         trigger: 'item',
         appendTo: 'body',
         formatter: (p: { name: string; value: number; percent: number }) =>
@@ -51,7 +53,7 @@ export function DonutChart({ slices, caption, size = 92, innerRatio = 0.7, varia
         },
       ],
     }),
-    [slices, size, innerRatio],
+    [slices, size, innerRatio, palette],
   );
 
   return (

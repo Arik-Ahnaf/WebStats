@@ -1,4 +1,5 @@
-/* Design tokens from the WebStats design (single dark theme). */
+/* Design tokens from the WebStats design: Dark Mode (default) and Light Mode.
+ * Keep in step with utils/theme/palette.ts. */
 @import '@fontsource/dm-sans/400.css';
 @import '@fontsource/dm-sans/500.css';
 @import '@fontsource/dm-sans/600.css';
@@ -19,9 +20,40 @@
   --teal-color: #2dd4bf;
   --danger-text-color: #ff8a8a;
   --on-primary-color: #18313e;
+  --hover-color: #3d3d3d;
+  --nav-hover-color: rgba(35, 86, 108, 0.5);
+  --toggle-thumb-color: #f2f2f2;
 
   --font-family: 'DM Sans', system-ui, sans-serif;
   color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg-color: #f2f4f7;
+  --fg-color: #1f2328;
+  --primary-color: #1a9be0;
+  --secondary-color: #7c5ce0;
+  --accent-color: #c99700;
+  --neutral-color: #d0d5db;
+  --muted-color: #6b7280;
+  --error-color: #e5484d;
+  --surface-color: #ffffff;
+  --nav-active-color: #d3eefb;
+  --teal-color: #14a38f;
+  --danger-text-color: #d93b3b;
+  --on-primary-color: #0b2a3a;
+  --hover-color: #e6e9ee;
+  --nav-hover-color: rgba(211, 238, 251, 0.6);
+  --toggle-thumb-color: #ffffff;
+  color-scheme: light;
+}
+
+/* Single-colour icons drawn in a theme colour (see components/Icon.tsx). */
+.ws-icon {
+  display: inline-block;
+  flex: none;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
 }
 
 *,

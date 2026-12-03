@@ -1,3 +1,4 @@
+import { usePalette } from '@/hooks/useTheme';
 import { ActivityChart } from '@/components/ActivityChart';
 import { DonutChart } from '@/components/DonutChart';
 import { ProgressBar } from '@/components/ProgressBar';
@@ -6,12 +7,6 @@ import { formatCompactDuration, formatPercentDelta } from '@/utils/format';
 import { summarize, type DashboardData } from '@/utils/stats/views';
 import styles from './GraphView.module.css';
 
-/** Chart colors from the full-page design: primary, secondary, accent, muted. */
-const dashboardColors = {
-  current: '#33BBFF',
-  previous: '#A78BFA',
-  slices: ['#33BBFF', '#A78BFA', '#FFEE33', '#BDBDBD'],
-} as const;
 
 interface GraphViewProps {
   data: DashboardData;
@@ -23,6 +18,13 @@ const averageTitle = { day: 'Daily average', hour: 'Hourly average', month: 'Mon
 /** Summary cards, activity chart, time by website and most visited websites. */
 export function GraphView({ data }: GraphViewProps) {
   const summary = summarize(data);
+  const palette = usePalette();
+  /** Chart colors from the full-page design: primary, secondary, accent, muted. */
+  const dashboardColors = {
+    current: palette.primary,
+    previous: palette.secondary,
+    slices: [palette.primary, palette.secondary, palette.accent, palette.muted],
+  };
   const [chartRef, chartSize] = useElementSize<HTMLDivElement>();
   const slices = data.topSites.map((s, i) => ({
     ...s,

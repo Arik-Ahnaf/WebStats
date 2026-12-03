@@ -1,3 +1,4 @@
+import { usePalette } from '@/hooks/useTheme';
 import { useMemo, useState } from 'react';
 import { browser } from 'wxt/browser';
 import analyticsIcon from '@/assets/icons/analytics-title.svg';
@@ -17,7 +18,6 @@ import { analyticsSpan, buildAnalyticsData } from '@/utils/stats/views';
 import styles from './AnalyticsPage.module.css';
 
 /** Donut colors in rank order: primary, secondary, teal, accent. */
-const SLICE_COLORS = ['#33BBFF', '#A78BFA', '#2DD4BF', '#FFEE33'];
 
 function openDashboard() {
   void browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html') });
@@ -27,9 +27,13 @@ export function AnalyticsPage() {
   const [range, setRange] = useState<RangeKey>('month');
   const usage = useUsage(range, (clock) => analyticsSpan(range, clock));
   const data = useMemo(() => (usage ? buildAnalyticsData(range, usage.records, usage.clock) : null), [range, usage]);
+  const palette = usePalette();
   const slices = useMemo(
-    () => data?.topSites.map((s, i) => ({ ...s, color: SLICE_COLORS[i % SLICE_COLORS.length] ?? '#33BBFF' })) ?? [],
-    [data],
+    () => {
+      const colors = [palette.primary, palette.secondary, palette.teal, palette.accent];
+      return data?.topSites.map((s, i) => ({ ...s, color: colors[i % colors.length] ?? palette.primary })) ?? [];
+    },
+    [data, palette],
   );
 
   return (

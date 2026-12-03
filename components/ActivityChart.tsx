@@ -1,3 +1,4 @@
+import { usePalette } from '@/hooks/useTheme';
 import { useCallback, useMemo } from 'react';
 import type { ECharts } from 'echarts/core';
 import { EChart } from './EChart';
@@ -20,12 +21,6 @@ interface ActivityChartProps {
   height?: number;
 }
 
-const CURRENT = '#33BBFF';
-const PREVIOUS = '#A78BFA';
-const NEUTRAL = '#595959';
-const MUTED = '#BDBDBD';
-const FG = '#F2F2F2';
-const BG = '#333333';
 const FONT = 'DM Sans, sans-serif';
 
 /** Picks about seven evenly spaced x-axis labels, always including the last point. */
@@ -47,6 +42,8 @@ export function ActivityChart({
   width,
   height = 248,
 }: ActivityChartProps) {
+  const palette = usePalette();
+  const { primary: CURRENT, secondary: PREVIOUS, neutral: NEUTRAL, muted: MUTED, fg: FG, bg: BG } = palette;
   const option = useMemo(() => {
     const current = points.map((p) => p.minutes);
     const { max, step } = durationAxisRange(Math.max(1, ...current, ...previous));
@@ -150,8 +147,8 @@ export function ActivityChart({
               x2: 0,
               y2: 1,
               colorStops: [
-                { offset: 0, color: 'rgba(51, 187, 255, 0.3)' },
-                { offset: 1, color: 'rgba(51, 187, 255, 0.04)' },
+                { offset: 0, color: `${CURRENT}4D` },
+                { offset: 1, color: `${CURRENT}0A` },
               ],
             },
           },
@@ -159,7 +156,7 @@ export function ActivityChart({
         },
       ],
     };
-  }, [points, previous, previousLabel]);
+  }, [points, previous, previousLabel, palette]);
 
   const showHighlight = useCallback(
     (chart: ECharts) => {

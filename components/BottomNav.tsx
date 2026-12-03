@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import homeIcon from '@/assets/icons/nav-home.svg';
 import analyticsIcon from '@/assets/icons/nav-analytics.svg';
 import guardIcon from '@/assets/icons/nav-guard.svg';
@@ -33,7 +34,7 @@ export function BottomNav({ active, onChange }: BottomNavProps) {
             onClick={() => onChange(item.id)}
           >
             <span className={styles.pill}>
-              <img src={item.icon} width={18} height={18} alt="" />
+              <Icon src={item.icon} size={18} />
             </span>
             <span className={styles.label}>{item.label}</span>
           </button>

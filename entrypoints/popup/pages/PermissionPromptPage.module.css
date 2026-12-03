@@ -130,3 +130,8 @@
 .error {
   color: var(--danger-text-color);
 }
+
+:global([data-theme='light']) .hero {
+  background: linear-gradient(180deg, #d3eefb 0%, #eef7fc 100%);
+  box-shadow: 0 4px 8px rgba(11, 42, 58, 0.1);
+}

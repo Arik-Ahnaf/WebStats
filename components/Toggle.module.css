@@ -22,7 +22,7 @@
   width: 14px;
   height: 14px;
   border-radius: 7px;
-  background: var(--fg-color);
+  background: var(--toggle-thumb-color);
   transition: left 0.15s;
 }
 
