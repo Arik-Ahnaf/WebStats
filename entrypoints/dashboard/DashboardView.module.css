@@ -1,0 +1,214 @@
+/* "Analytics viewer" content from the Full Page frame. */
+.view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(24 * var(--u));
+  margin-top: calc(24 * var(--u));
+}
+
+.metric {
+  min-height: calc(126 * var(--u));
+  padding: calc(17 * var(--u)) calc(22 * var(--u)) calc(16 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: var(--neutral-color);
+}
+
+.metric p,
+.card p {
+  margin: 0;
+}
+
+.metricLabel {
+  font-size: max(calc(16 * var(--u)), 12px);
+  color: var(--muted-color);
+}
+
+.metricValue {
+  margin-top: calc(5 * var(--u)) !important;
+  overflow: hidden;
+  font-size: max(calc(30 * var(--u)), 22px);
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--fg-color);
+}
+
+.metricNote {
+  margin-top: calc(12 * var(--u)) !important;
+  font-size: max(calc(12 * var(--u)), 10px);
+  color: var(--muted-color);
+}
+
+.metricAccent {
+  color: var(--primary-color);
+}
+
+.card {
+  min-width: 0;
+  padding: calc(20 * var(--u)) calc(26 * var(--u)) calc(22 * var(--u));
+  border: 1px solid var(--neutral-color);
+  border-radius: calc(16 * var(--u));
+  background: var(--bg-color);
+}
+
+.activity {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: calc(24 * var(--u));
+  padding-bottom: calc(12 * var(--u));
+}
+
+.activityHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: calc(24 * var(--u));
+}
+
+.activityTitle {
+  margin: 1px 0 0;
+  font-size: max(calc(24 * var(--u)), 18px);
+  font-weight: 700;
+  color: var(--fg-color);
+}
+
+.activitySubtitle {
+  margin-top: calc(6 * var(--u)) !important;
+  font-size: max(calc(16 * var(--u)), 12px);
+  color: var(--muted-color);
+}
+
+.legend {
+  display: flex;
+  gap: calc(60 * var(--u));
+  margin: calc(7 * var(--u)) calc(28 * var(--u)) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: max(calc(16 * var(--u)), 12px);
+  color: var(--muted-color);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: calc(11 * var(--u));
+  white-space: nowrap;
+}
+
+.legendCurrent {
+  color: var(--fg-color);
+}
+
+.dot {
+  flex: none;
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  border-radius: 50%;
+}
+
+.chart {
+  flex: 1;
+  min-height: 120px;
+  margin-top: calc(18 * var(--u));
+}
+
+.bottom {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(24 * var(--u));
+  margin-top: calc(24 * var(--u));
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: max(calc(20 * var(--u)), 15px);
+  font-weight: 700;
+  color: var(--fg-color);
+}
+
+.cardSubtitle {
+  margin-top: calc(4 * var(--u)) !important;
+  font-size: max(calc(12 * var(--u)), 10px);
+  color: var(--muted-color);
+}
+
+.donutRow {
+  display: flex;
+  align-items: center;
+  gap: calc(54 * var(--u));
+  margin-top: calc(21 * var(--u));
+  padding-left: calc(4 * var(--u));
+}
+
+.timeList {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+  max-width: calc(300 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: max(calc(16 * var(--u)), 12px);
+  color: var(--fg-color);
+}
+
+.timeList li {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+}
+
+.timeName {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.timeValue {
+  font-weight: 700;
+}
+
+.visitList {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+  margin: calc(14 * var(--u)) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: max(calc(12 * var(--u)), 10px);
+  color: var(--fg-color);
+}
+
+.visitList li {
+  display: grid;
+  grid-template-columns: calc(116 * var(--u)) minmax(0, 1fr) calc(66 * var(--u));
+  align-items: center;
+  height: calc(16 * var(--u));
+}
+
+.visitName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The design's track is the neutral colour, not the popup's background colour. */
+.visitBar > div {
+  background: var(--neutral-color);
+}
+
+.visitCount {
+  padding-left: calc(24 * var(--u));
+  font-weight: 700;
+}

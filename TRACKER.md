@@ -85,3 +85,8 @@
 
 ## 2026-12-03 15:30 UTC — About page in the dashboard
 - Added `entrypoints/dashboard/AboutView.tsx` (+ CSS module) from the FigCraft "About Page" frame: story card and four social cards. Replaces the About placeholder; uses theme variables so dark and light both work.
+
+## 2026-12-03 15:46 UTC — Dashboard and Graph pages split to match the new design
+- The old Graph content (summary cards, activity chart, time by site, most visited) is now the Dashboard view (`DashboardView.tsx`), the default section.
+- New Graph view: weekday × two-hour heatmap with a busiest-slot insight, top-4 site trend lines (`SiteTrendsChart`), and an all-websites table (time, visits, avg. session, change vs. previous period) with sort and show-all. Data from `utils/stats/graph.ts`.
+- Day/Week/Month/Year switch on the Graph page; Custom is shown disabled until custom ranges exist. Sidebar icons now tint with the active state.

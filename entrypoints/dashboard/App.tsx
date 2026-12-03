@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import externalLinkIcon from '@/assets/icons/external-link.svg';
-import { ComingSoon } from '@/components/ComingSoon';
 import { Dropdown } from '@/components/Dropdown';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { useStoredSettings } from '@/hooks/useStoredSettings';
@@ -8,18 +7,28 @@ import { useUsage } from '@/hooks/useUsage';
 import { normalizeGuardSettings } from '@/utils/settings/guard';
 import { guardSettingsItem } from '@/utils/settings/items';
 import { rangeOptions, type RangeKey } from '@/utils/stats/periods';
+import { buildGraphData } from '@/utils/stats/graph';
 import { buildDashboardData, dashboardSpan, summarize } from '@/utils/stats/views';
 import { AboutView } from './AboutView';
+import { DashboardView } from './DashboardView';
 import { GraphView } from './GraphView';
+import graphStyles from './GraphView.module.css';
 import { Sidebar, type ViewKey } from './Sidebar';
 import styles from './App.module.css';
+
+const graphRanges: { value: RangeKey; label: string }[] = [
+  { value: 'today', label: 'Day' },
+  { value: 'week', label: 'Week' },
+  { value: 'month', label: 'Month' },
+  { value: 'year', label: 'Year' },
+];
 
 const views: ViewKey[] = ['dashboard', 'graph', 'about'];
 
 /** Reads the view from the URL hash so a reload stays on the same section. */
 function viewFromHash(): ViewKey {
   const hash = window.location.hash.slice(1) as ViewKey;
-  return views.includes(hash) ? hash : 'graph';
+  return views.includes(hash) ? hash : 'dashboard';
 }
 
 /** Full-page view: navigation panel on the left, analytics on the right. */
@@ -29,6 +38,7 @@ export function App() {
   const usage = useUsage(range, (clock) => dashboardSpan(range, clock));
   const data = useMemo(() => (usage ? buildDashboardData(range, usage.records, usage.clock) : null), [range, usage]);
   const summary = data ? summarize(data) : null;
+  const graph = useMemo(() => (usage ? buildGraphData(range, usage.records, usage.clock) : null), [range, usage]);
   const [guard] = useStoredSettings(guardSettingsItem, normalizeGuardSettings);
   const rangeLabel = rangeOptions.find((o) => o.value === range)?.label ?? '';
 
@@ -54,7 +64,7 @@ export function App() {
       />
 
       <main className={styles.viewer}>
-        {view === 'graph' ? (
+        {view === 'dashboard' ? (
           <>
             <header className={styles.header}>
               <div>
@@ -75,14 +85,31 @@ export function App() {
                 </PrimaryButton>
               </div>
             </header>
-            {data && <GraphView data={data} />}
+            {data && <DashboardView data={data} />}
           </>
-        ) : view === 'about' ? (
-          <AboutView />
+        ) : view === 'graph' ? (
+          <>
+            <header className={styles.header}>
+              <div>
+                <h1 className={styles.title}>Explore your browsing</h1>
+                <p className={styles.subtitle}>Dig into when, where and how your time online is spent.</p>
+              </div>
+              <div className={graphStyles.rangeSwitch} role="group" aria-label="Date range">
+                {graphRanges.map((r) => (
+                  <button key={r.label} type="button" aria-pressed={r.value === range} onClick={() => setRange(r.value)}>
+                    {r.label}
+                  </button>
+                ))}
+                {/* Custom date ranges are not built yet; the option is here to match the design. */}
+                <button type="button" aria-pressed={false} disabled title="Coming soon">
+                  Custom
+                </button>
+              </div>
+            </header>
+            {graph && <GraphView data={graph} />}
+          </>
         ) : (
-          <div className={styles.placeholder}>
-            <ComingSoon title="Dashboard" message="This section is not designed yet. Open Graph for your analytics." />
-          </div>
+          <AboutView />
         )}
       </main>
     </div>

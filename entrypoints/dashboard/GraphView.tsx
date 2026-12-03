@@ -1,155 +1,195 @@
-import { usePalette } from '@/hooks/useTheme';
-import { ActivityChart } from '@/components/ActivityChart';
-import { DonutChart } from '@/components/DonutChart';
-import { ProgressBar } from '@/components/ProgressBar';
+import { useMemo, useState } from 'react';
+import { SiteTrendsChart } from '@/components/SiteTrendsChart';
 import { useElementSize } from '@/hooks/useElementSize';
+import { usePalette } from '@/hooks/useTheme';
 import { formatCompactDuration, formatPercentDelta } from '@/utils/format';
-import { summarize, type DashboardData } from '@/utils/stats/views';
+import { HEATMAP_DAY_NAMES, type GraphData, type SiteRow } from '@/utils/stats/graph';
 import styles from './GraphView.module.css';
 
-
 interface GraphViewProps {
-  data: DashboardData;
+  data: GraphData;
 }
 
-const unitPlural = { day: 'days', hour: 'hours', month: 'months' } as const;
-const averageTitle = { day: 'Daily average', hour: 'Hourly average', month: 'Monthly average' } as const;
+type SortKey = 'time' | 'visits' | 'name';
+const sortLabels: Record<SortKey, string> = { time: 'Time spent', visits: 'Visits', name: 'Name' };
+const sortOrder: SortKey[] = ['time', 'visits', 'name'];
+const TABLE_ROWS = 6;
 
-/** Summary cards, activity chart, time by website and most visited websites. */
+/** Opacity steps of the heatmap legend, from the design. */
+const SCALE = [0.1, 0.35, 0.6, 0.85, 1];
+
+/** "9m 41s" for an average session. */
+function formatSession(minutes: number | null): string {
+  if (minutes == null) return '—';
+  const total = Math.round(minutes * 60);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  if (h > 0) return `${h}h ${m}m`;
+  return m > 0 ? `${m}m ${s}s` : `${s}s`;
+}
+
+function sortSites(sites: SiteRow[], key: SortKey): SiteRow[] {
+  const out = [...sites];
+  if (key === 'visits') out.sort((a, b) => b.visits - a.visits || b.minutes - a.minutes);
+  else if (key === 'name') out.sort((a, b) => a.name.localeCompare(b.name));
+  return out;
+}
+
+/** Heatmap of when the user browses, top-site trends and a table of every website. */
 export function GraphView({ data }: GraphViewProps) {
-  const summary = summarize(data);
   const palette = usePalette();
-  /** Chart colors from the full-page design: primary, secondary, accent, muted. */
-  const dashboardColors = {
-    current: palette.primary,
-    previous: palette.secondary,
-    slices: [palette.primary, palette.secondary, palette.accent, palette.muted],
-  };
+  const [sort, setSort] = useState<SortKey>('time');
+  const [showAll, setShowAll] = useState(false);
   const [chartRef, chartSize] = useElementSize<HTMLDivElement>();
-  const slices = data.topSites.map((s, i) => ({
-    ...s,
-    color: dashboardColors.slices[i % dashboardColors.slices.length] ?? dashboardColors.current,
-  }));
-  const maxVisits = Math.max(1, ...data.mostVisited.map((s) => s.visits));
-  const rangeTitle = data.rangeLabel.charAt(0).toUpperCase() + data.rangeLabel.slice(1);
+  const colors = [palette.primary, palette.secondary, palette.accent, palette.muted];
+  const trendSeries = useMemo(
+    () => data.trends.map((t, i) => ({ ...t, color: colors[i % colors.length] ?? palette.primary })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [data.trends, palette],
+  );
+  const heatMax = Math.max(0, ...data.heatmap.flat());
+  const sorted = sortSites(data.sites, sort);
+  const rows = showAll ? sorted : sorted.slice(0, TABLE_ROWS);
+  const previousTitle = data.previousLabel.toUpperCase();
+  const unit = data.trendUnit === 'Hourly' ? 'hr' : data.trendUnit === 'Monthly' ? 'mo' : 'day';
 
   return (
     <div className={styles.view}>
-      <section className={styles.metrics} aria-label="Summary">
-        <Metric
-          label="Total browsing time"
-          value={formatCompactDuration(summary.totalMinutes)}
-          note={
-            summary.changePercent == null
-              ? `No data for ${data.previousLabel}`
-              : `${formatPercentDelta(summary.changePercent)} vs. ${data.previousLabel}`
-          }
-          accent={summary.changePercent != null}
-        />
-        <Metric
-          label={averageTitle[data.pointUnit]}
-          value={formatCompactDuration(summary.averageMinutes)}
-          note={`${summary.activePoints} ${unitPlural[data.pointUnit]} of activity`}
-        />
-        <Metric
-          label="Website visits"
-          value={summary.totalVisits.toLocaleString()}
-          note={`Across your top ${data.mostVisited.length} websites`}
-        />
-        <Metric
-          label="Most visited"
-          value={summary.topVisited?.name ?? '—'}
-          note={
-            summary.topVisited
-              ? `${summary.topVisited.visits.toLocaleString()} visits ${data.rangeLabel}`
-              : 'No visits yet'
-          }
-        />
-      </section>
-
-      <section className={`${styles.card} ${styles.activity}`}>
-        <div className={styles.activityHead}>
-          <div>
-            <h2 className={styles.activityTitle}>Browsing activity</h2>
-            <p className={styles.activitySubtitle}>{data.activitySubtitle}</p>
-          </div>
-          <ul className={styles.legend}>
-            <li>
-              <span className={styles.dot} style={{ background: dashboardColors.current }} />
-              <span className={styles.legendCurrent}>{rangeTitle}</span>
-            </li>
-            <li>
-              <span className={styles.dot} style={{ background: dashboardColors.previous }} />
-              <span>{data.previousLabel.charAt(0).toUpperCase() + data.previousLabel.slice(1)}</span>
-            </li>
-          </ul>
-        </div>
-        <div ref={chartRef} className={styles.chart}>
-          {chartSize.width > 0 && chartSize.height > 0 && (
-            <ActivityChart
-              points={data.activity}
-              previous={data.previousActivity}
-              previousLabel={data.previousLabel.charAt(0).toUpperCase() + data.previousLabel.slice(1)}
-              highlightIndex={data.highlightIndex}
-              width={chartSize.width}
-              height={chartSize.height}
-            />
-          )}
-        </div>
-      </section>
-
-      <div className={styles.bottom}>
+      <div className={styles.top}>
         <section className={styles.card}>
-          <h2 className={styles.cardTitle}>Time spent by website</h2>
-          <p className={styles.cardSubtitle}>
-            Top {slices.length} websites · {rangeTitle}
-          </p>
-          <div className={styles.donutRow}>
-            <DonutChart
-              slices={slices}
-              caption={`Top ${slices.length} total`}
-              size={112}
-              innerRatio={0.79}
-              variant="large"
-            />
-            <ul className={styles.timeList}>
-              {slices.map((s) => (
-                <li key={s.name}>
-                  <span className={styles.dot} style={{ background: s.color }} />
-                  <span className={styles.timeName}>{s.name}</span>
-                  <span className={styles.timeValue}>{formatCompactDuration(s.minutes)}</span>
-                </li>
+          <h2 className={styles.cardTitle}>When you browse</h2>
+          <p className={styles.cardSubtitle}>Average activity by day and time · {data.periodName}</p>
+          <div className={styles.heatmap} role="img" aria-label="Average browsing time by weekday and time of day">
+            {data.heatmap.map((cells, row) => (
+              <div key={row} className={styles.heatRow}>
+                <span className={styles.dayLabel}>{HEATMAP_DAY_NAMES[row]}</span>
+                {cells.map((m, slot) => {
+                  const level = heatMax > 0 ? m / heatMax : 0;
+                  return (
+                    <span
+                      key={slot}
+                      className={styles.cell}
+                      style={{ opacity: 0.08 + level * 0.92 }}
+                      title={`${HEATMAP_DAY_NAMES[row]} ${slot * 2}:00–${slot * 2 + 2}:00 · ${formatCompactDuration(m)} on average`}
+                    />
+                  );
+                })}
+              </div>
+            ))}
+            <div className={styles.hourAxis}>
+              <span />
+              {['12 AM', '6 AM', '12 PM', '6 PM'].map((l) => (
+                <span key={l}>{l}</span>
               ))}
-            </ul>
+            </div>
+          </div>
+          <div className={styles.heatFoot}>
+            <span className={styles.insight}>{data.busiest ?? 'No browsing recorded yet'}</span>
+            <span className={styles.scale}>
+              Less
+              {SCALE.map((o) => (
+                <span key={o} className={styles.scaleCell} style={{ opacity: o }} />
+              ))}
+              More
+            </span>
           </div>
         </section>
 
-        <section className={styles.card}>
-          <h2 className={styles.cardTitle}>Most visited websites</h2>
-          <p className={styles.cardSubtitle}>Top {data.mostVisited.length} websites · Visit count</p>
-          <ul className={styles.visitList}>
-            {data.mostVisited.map((s) => (
-              <li key={s.name} title={`${s.name}: ${s.visits.toLocaleString()} visits`}>
-                <span className={styles.visitName}>{s.name}</span>
-                <span className={styles.visitBar}>
-                  <ProgressBar value={s.visits / maxVisits} height={6} />
-                </span>
-                <span className={styles.visitCount}>{s.visits.toLocaleString()}</span>
+        <section className={`${styles.card} ${styles.trends}`}>
+          <h2 className={styles.cardTitle}>Site trends</h2>
+          <p className={styles.cardSubtitle}>
+            {data.trendUnit} minutes · Top {data.trends.length} websites · {data.periodName}
+          </p>
+          <div ref={chartRef} className={styles.trendChart}>
+            {trendSeries.length > 0 && chartSize.width > 0 && chartSize.height > 0 && (
+              <SiteTrendsChart
+                labels={data.trendLabels}
+                series={trendSeries}
+                width={chartSize.width}
+                height={chartSize.height}
+              />
+            )}
+            {trendSeries.length === 0 && <p className={styles.empty}>No browsing recorded yet</p>}
+          </div>
+          <ul className={styles.legend}>
+            {trendSeries.map((s) => (
+              <li key={s.name}>
+                <span className={styles.dot} style={{ background: s.color }} />
+                {s.name} · {Math.round(s.average)}m/{unit}
               </li>
             ))}
           </ul>
         </section>
       </div>
-    </div>
-  );
-}
 
-function Metric({ label, value, note, accent }: { label: string; value: string; note: string; accent?: boolean }) {
-  return (
-    <div className={styles.metric}>
-      <p className={styles.metricLabel}>{label}</p>
-      <p className={styles.metricValue}>{value}</p>
-      <p className={`${styles.metricNote} ${accent ? styles.metricAccent : ''}`}>{note}</p>
+      <section className={`${styles.card} ${styles.tableCard}`}>
+        <div className={styles.tableHead}>
+          <div>
+            <h2 className={styles.cardTitle}>All websites</h2>
+            <p className={styles.cardSubtitle}>
+              {showAll ? `All ${sorted.length}` : `Top ${rows.length}`} websites · Sorted by{' '}
+              {sortLabels[sort].toLowerCase()} · {data.periodName}
+            </p>
+          </div>
+          <button
+            type="button"
+            className={styles.link}
+            onClick={() => setSort(sortOrder[(sortOrder.indexOf(sort) + 1) % sortOrder.length] ?? 'time')}
+          >
+            Sort: {sortLabels[sort]} ▾
+          </button>
+        </div>
+        <div className={styles.tableScroll}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Website</th>
+                <th className={styles.num}>Time spent</th>
+                <th className={styles.num}>Visits</th>
+                <th className={styles.num}>Avg. session</th>
+                <th className={styles.num}>Vs. {previousTitle.toLowerCase()}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((s) => (
+                <tr key={s.name}>
+                  <td>
+                    <span className={styles.site}>
+                      <span className={styles.badge} aria-hidden="true">
+                        {s.name.charAt(0).toUpperCase()}
+                      </span>
+                      {s.name}
+                    </span>
+                  </td>
+                  <td className={`${styles.num} ${styles.strong}`}>{formatCompactDuration(s.minutes)}</td>
+                  <td className={styles.num}>{s.visits.toLocaleString()}</td>
+                  <td className={styles.num}>{formatSession(s.avgSessionMinutes)}</td>
+                  <td
+                    className={`${styles.num} ${
+                      s.changePercent == null ? styles.muted : s.changePercent > 0 ? styles.up : styles.down
+                    }`}
+                  >
+                    {s.changePercent == null ? 'New' : formatPercentDelta(Math.round(s.changePercent))}
+                  </td>
+                </tr>
+              ))}
+              {rows.length === 0 && (
+                <tr>
+                  <td colSpan={5} className={styles.muted}>
+                    No browsing recorded yet
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        {sorted.length > TABLE_ROWS && (
+          <button type="button" className={styles.link} onClick={() => setShowAll((v) => !v)}>
+            {showAll ? '← Show top websites' : 'Show all websites →'}
+          </button>
+        )}
+      </section>
     </div>
   );
 }

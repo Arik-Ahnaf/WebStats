@@ -58,7 +58,7 @@ export function clockAt(now: number, resetHour: number): Clock {
 
 const minutes = (ms: number) => ms / 60_000;
 
-function inPeriod(r: StatRecord, p: Period): boolean {
+export function inPeriod(r: StatRecord, p: Period): boolean {
   return r.statsDate >= p.from && r.statsDate <= p.to;
 }
 
@@ -96,7 +96,7 @@ function topByVisits(records: StatRecord[], n: number): { name: string; visits: 
 }
 
 /** Minutes per chart point over a whole period. */
-function series(range: RangeKey, period: Period, records: StatRecord[], resetHour: number): number[] {
+export function series(range: RangeKey, period: Period, records: StatRecord[], resetHour: number): number[] {
   const out = new Array<number>(pointCount(range, period)).fill(0);
   for (const r of records) {
     if (!inPeriod(r, period)) continue;
@@ -107,7 +107,7 @@ function series(range: RangeKey, period: Period, records: StatRecord[], resetHou
 }
 
 /** Index of the chart point the clock is in, within the current period of `range`. */
-function elapsedIndex(range: RangeKey, period: Period, clock: Clock): number {
+export function elapsedIndex(range: RangeKey, period: Period, clock: Clock): number {
   return pointIndex(range, period, { statsDate: clock.today, hour: clock.hour }, clock.resetHour);
 }
 
@@ -120,7 +120,7 @@ function elapsedFraction(range: RangeKey, clock: Clock): number {
   return (daysBetween(month.from, clock.today) + dayFraction) / (daysBetween(month.from, month.to) + 1);
 }
 
-function percentChange(current: number, previous: number): number | null {
+export function percentChange(current: number, previous: number): number | null {
   return previous > 0 ? ((current - previous) / previous) * 100 : null;
 }
 
@@ -254,7 +254,7 @@ export interface DashboardData {
   mostVisited: { name: string; visits: number }[];
 }
 
-const previousLabels: Record<RangeKey, string> = {
+export const previousLabels: Record<RangeKey, string> = {
   today: 'yesterday',
   week: 'last week',
   month: 'last month',
