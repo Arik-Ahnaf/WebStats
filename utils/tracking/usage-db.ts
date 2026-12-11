@@ -103,6 +103,16 @@ export async function commitTracker(db: UsageDb, state: TrackerState, deltas: Us
   await tx.done;
 }
 
+/**
+ * Deletes all usage history and replaces the tracker state with `state`, in one
+ * transaction. Settings and Attention Guard state live in `browser.storage` and
+ * are not touched.
+ */
+export async function clearUsage(db: UsageDb, state: TrackerState): Promise<void> {
+  const tx = db.transaction(['usage', 'meta'], 'readwrite');
+  await Promise.all([tx.objectStore('usage').clear(), tx.objectStore('meta').put(state, TRACKER_STATE_KEY), tx.done]);
+}
+
 /** Stored usage for local calendar dates `from` to `to`, inclusive. */
 export function readUsage(db: UsageDb, from: string, to: string): Promise<UsageRecord[]> {
   // Keys sort by date first; an array sorts after every number, so [to, []] is past all of `to`'s keys.

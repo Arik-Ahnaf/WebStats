@@ -61,7 +61,44 @@
   color: var(--muted-color);
 }
 
-.button {
-  width: calc(100% - 28px);
+.actions {
+  display: flex;
+  gap: 10px;
   margin: 14px 14px 0;
+}
+
+.viewButton {
+  flex: 1;
+}
+
+/* Outlined in the error color, like the confirm button of ConfirmDialog. */
+.clearButton {
+  flex: 0 0 auto;
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--error-color);
+  border-radius: 8px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--danger-text-color);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.clearButton:hover {
+  background: color-mix(in srgb, var(--error-color) 12%, transparent);
+}
+
+.clearButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.error {
+  margin: 8px 14px 0;
+  font-size: 11px;
+  color: var(--danger-text-color);
 }

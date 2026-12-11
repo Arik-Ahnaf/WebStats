@@ -9,7 +9,9 @@ import { guardSettingsItem } from '@/utils/settings/items';
 import { DEFAULT_RESET_HOUR } from '@/utils/stats/periods';
 import { TrackingService } from '@/utils/tracking/service';
 import { trackingSettingsItem } from '@/utils/tracking/settings-item';
+import { isClearUsageMessage, usageClearedAtItem, type ClearUsageReply } from '@/utils/tracking/messages';
 import {
+  clearUsage,
   commitTracker,
   loadTrackerState,
   openUsageDb,
@@ -68,6 +70,7 @@ export default defineBackground(() => {
     store: {
       load: async () => loadTrackerState(await getDb()),
       commit: async (state, deltas) => commitTracker(await getDb(), state, deltas),
+      clear: async (state) => clearUsage(await getDb(), state),
     },
     getSettings: () => trackingSettingsItem.getValue(),
     watchSettings: (callback) => void trackingSettingsItem.watch(callback),
@@ -76,6 +79,26 @@ export default defineBackground(() => {
     onTracked: (domains) => guard.noteTracked(domains),
     onError: (error) => console.error('[WebStats] tracking:', error),
   });
+  // "Clear data" from the popup. Only the extension's own pages (sender URL in the
+  // extension origin) may wipe usage, never a content script running in a website.
+  const extensionOrigin = browser.runtime.getURL('/');
+  browser.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
+    if (!isClearUsageMessage(message) || !sender.url?.startsWith(extensionOrigin)) return false;
+    const reply = (response: ClearUsageReply) => sendResponse(response);
+    tracking
+      .clearData()
+      .then(() => usageClearedAtItem.setValue(Date.now()))
+      .then(
+        () => reply({ ok: true }),
+        (error: unknown) => {
+          console.error('[WebStats] could not clear usage:', error);
+          reply({ ok: false });
+        },
+      );
+    // Keeps the channel open for the async reply.
+    return true;
+  });
+
   // Listeners must be registered synchronously, before the first await, so the
   // event that woke the service worker reaches them.
   guard.start();

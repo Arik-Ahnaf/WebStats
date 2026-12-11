@@ -23,7 +23,7 @@
  */
 import { observeActiveDomain, type BrowserStateApi } from './observe';
 import { normalizeTrackingSettings, type TrackingSettings } from './settings';
-import { HEARTBEAT_MS, step, type TrackerState, type UsageDelta } from './tracker';
+import { HEARTBEAT_MS, INITIAL_STATE, step, type TrackerState, type UsageDelta } from './tracker';
 
 export const HEARTBEAT_ALARM = 'tracker-heartbeat';
 export const ALIVE_KEY = 'tracker.alive';
@@ -70,6 +70,8 @@ export interface TrackingServiceApi extends BrowserStateApi {
 export interface TrackerStore {
   load(): Promise<TrackerState>;
   commit(state: TrackerState, deltas: UsageDelta[]): Promise<void>;
+  /** Deletes all usage and saves `state`, atomically. */
+  clear(state: TrackerState): Promise<void>;
 }
 
 export interface TrackingServiceDeps {
@@ -155,6 +157,21 @@ export class TrackingService {
       }
     });
     return this.queue;
+  }
+
+  /**
+   * Deletes all recorded usage, including the open session's unsaved time, then
+   * starts counting again from now. Runs between refreshes, so a refresh in
+   * flight cannot write old time back. Rejects if the data could not be deleted.
+   */
+  async clearData(): Promise<void> {
+    const task = this.queue.then(async () => {
+      await this.deps.store.clear(INITIAL_STATE);
+      this.state = INITIAL_STATE;
+    });
+    this.queue = task.catch(() => undefined);
+    await task;
+    await this.refresh();
   }
 
   /** Resolves once every queued refresh has finished. */
