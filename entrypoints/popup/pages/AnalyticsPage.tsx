@@ -5,6 +5,7 @@ import analyticsIcon from '@/assets/icons/analytics-title.svg';
 import externalLinkIcon from '@/assets/icons/external-link.svg';
 import { BarList } from '@/components/BarList';
 import { Card } from '@/components/Card';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { ChartLegend } from '@/components/ChartLegend';
 import { DonutChart } from '@/components/DonutChart';
 import { Dropdown } from '@/components/Dropdown';
@@ -13,6 +14,7 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { TrendChart } from '@/components/TrendChart';
 import { useUsage } from '@/hooks/useUsage';
 import { formatCompactDuration } from '@/utils/format';
+import type { ClearUsageMessage, ClearUsageReply } from '@/utils/tracking/messages';
 import { rangeOptions, type RangeKey } from '@/utils/stats/periods';
 import { analyticsSpan, buildAnalyticsData } from '@/utils/stats/views';
 import styles from './AnalyticsPage.module.css';
@@ -23,8 +25,25 @@ function openDashboard() {
   void browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html') });
 }
 
+/** Asks the background to delete all browsing history. Resolves to whether it worked. */
+async function clearUsageData(): Promise<boolean> {
+  try {
+    const reply = (await browser.runtime.sendMessage({ type: 'data:clear' } satisfies ClearUsageMessage)) as
+      | ClearUsageReply
+      | undefined;
+    return reply?.ok === true;
+  } catch (error) {
+    console.error('[WebStats] could not clear usage:', error);
+    return false;
+  }
+}
+
 export function AnalyticsPage() {
   const [range, setRange] = useState<RangeKey>('month');
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [clearFailed, setClearFailed] = useState(false);
+  // useUsage re-reads by itself once the background reports the wipe.
   const usage = useUsage(range, (clock) => analyticsSpan(range, clock));
   const data = useMemo(() => (usage ? buildAnalyticsData(range, usage.records, usage.clock) : null), [range, usage]);
   const palette = usePalette();
@@ -35,6 +54,15 @@ export function AnalyticsPage() {
     },
     [data, palette],
   );
+
+  const clear = async () => {
+    setConfirmClear(false);
+    setClearing(true);
+    setClearFailed(false);
+    const ok = await clearUsageData();
+    setClearing(false);
+    setClearFailed(!ok);
+  };
 
   return (
     <div className={styles.page}>
@@ -89,9 +117,35 @@ export function AnalyticsPage() {
         </>
       )}
 
-      <PrimaryButton className={styles.button} icon={externalLinkIcon} onClick={openDashboard}>
-        View data
-      </PrimaryButton>
+      <div className={styles.actions}>
+        <button
+          type="button"
+          className={styles.clearButton}
+          disabled={clearing}
+          onClick={() => setConfirmClear(true)}
+        >
+          {clearing ? 'Clearing…' : 'Clear data'}
+        </button>
+        <PrimaryButton className={styles.viewButton} icon={externalLinkIcon} onClick={openDashboard}>
+          View data
+        </PrimaryButton>
+      </div>
+      {clearFailed && (
+        <p className={styles.error} role="alert">
+          Could not clear your data. Please try again.
+        </p>
+      )}
+
+      {confirmClear && (
+        <ConfirmDialog
+          title="Clear all browsing data?"
+          message="This permanently deletes the time and visits recorded for every website on this device. Your settings are kept, and time used today still counts toward your Attention Guard limits. This cannot be undone."
+          cancelLabel="Keep data"
+          confirmLabel="Clear data"
+          onCancel={() => setConfirmClear(false)}
+          onConfirm={() => void clear()}
+        />
+      )}
     </div>
   );
 }

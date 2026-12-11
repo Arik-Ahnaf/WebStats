@@ -8,13 +8,17 @@ import { openUsageDb, readUsageForDays, type UsageDb } from '../tracking/usage-d
 import type { Period } from './periods';
 import type { StatRecord } from './views';
 
-export type UsageLoader = (span: Period, today: string, resetHour: number) => Promise<StatRecord[]>;
+export interface UsageLoader {
+  (span: Period, today: string, resetHour: number): Promise<StatRecord[]>;
+  /** Forgets the cached past days, such as after the user cleared their data. */
+  reset(): void;
+}
 
 export function createUsageLoader(open: () => Promise<UsageDb>): UsageLoader {
   let db: Promise<UsageDb> | null = null;
   const past = new Map<string, Promise<StatRecord[]>>();
 
-  return async (span, today, resetHour) => {
+  const load = async (span: Period, today: string, resetHour: number) => {
     db ??= open().catch((error: unknown) => {
       db = null;
       throw error;
@@ -39,6 +43,7 @@ export function createUsageLoader(open: () => Promise<UsageDb>): UsageLoader {
     }
     return (await Promise.all(reads)).flat();
   };
+  return Object.assign(load, { reset: () => past.clear() });
 }
 
 /** The shared loader for this page. */

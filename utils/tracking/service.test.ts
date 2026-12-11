@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ALIVE_KEY, HEARTBEAT_ALARM, TrackingService, type TrackerStore, type TrackingServiceApi } from './service';
 import { useTimezone } from './test-timezone';
 import { HEARTBEAT_MS, INITIAL_STATE, unflushedUsage, type TrackerState, type UsageDelta } from './tracker';
-import { commitTracker, loadTrackerState, openUsageDb, readUsageForDays } from './usage-db';
+import { clearUsage, commitTracker, loadTrackerState, openUsageDb, readUsageForDays } from './usage-db';
 
 const SEC = 1000;
 const MIN = 60 * SEC;
@@ -80,6 +80,10 @@ function memoryStore(initial: TrackerState = INITIAL_STATE) {
     commit: vi.fn(async (state: TrackerState, deltas: UsageDelta[]) => {
       saved = structuredClone(state);
       usage.push(...deltas);
+    }),
+    clear: vi.fn(async (state: TrackerState) => {
+      saved = structuredClone(state);
+      usage.length = 0;
     }),
   } satisfies TrackerStore;
   return {
@@ -184,6 +188,34 @@ describe('TrackingService', () => {
       'youtube.com': { ms: 10 * SEC, visits: 1 },
       'github.com': { ms: 5 * SEC, visits: 1 },
     });
+  });
+
+  it('clears recorded usage, including the open session, and counts again from now', async () => {
+    await startService();
+    await advance(2 * MIN + 20 * SEC);
+    expect(memory.totals()['youtube.com']?.ms).toBe(2 * MIN + 20 * SEC);
+
+    await service.clearData();
+    expect(memory.store.clear).toHaveBeenCalledTimes(1);
+    expect(memory.saved.session).toMatchObject({ domain: 'youtube.com', startedAt: T0 + 2 * MIN + 20 * SEC });
+
+    await advance(10 * SEC);
+    expect(memory.totals()).toEqual({ 'youtube.com': { ms: 10 * SEC, visits: 1 } });
+  });
+
+  it('rejects clearData and keeps tracking when the data cannot be deleted', async () => {
+    await startService();
+    await advance(10 * SEC);
+    memory.store.clear.mockRejectedValueOnce(new Error('locked'));
+
+    const before = vi.fn(async () => {
+      // Runs before the delete, with the old usage still saved.
+      expect(memory.totals()['youtube.com']?.ms).toBe(10 * SEC);
+    });
+    await expect(service.clearData(before)).rejects.toThrow('locked');
+    expect(before).toHaveBeenCalledTimes(1);
+    await advance(5 * SEC);
+    expect(memory.totals()).toEqual({ 'youtube.com': { ms: 15 * SEC, visits: 1 } });
   });
 
   it('stops counting, the heartbeat and the alarm when the window loses focus', async () => {
@@ -311,6 +343,7 @@ describe('TrackingService', () => {
       await startService({
         load: () => loadTrackerState(db),
         commit: (state, deltas) => commitTracker(db, state, deltas),
+        clear: (state) => clearUsage(db, state),
       });
       await advance(2 * MIN + 30 * SEC);
 

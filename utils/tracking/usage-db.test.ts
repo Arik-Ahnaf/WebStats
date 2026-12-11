@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { INITIAL_STATE, type TrackerState } from './tracker';
 import { useTimezone } from './test-timezone';
-import { commitTracker, loadTrackerState, openUsageDb, readUsage, readUsageForDays, type UsageDb } from './usage-db';
+import { clearUsage, commitTracker, loadTrackerState, openUsageDb, readUsage, readUsageForDays, type UsageDb } from './usage-db';
 
 let dbCount = 0;
 let db: UsageDb;
@@ -103,5 +103,20 @@ describe('usage database', () => {
 
     const midnight = await readUsageForDays(db, '2026-12-02', '2026-12-02', 0);
     expect(totals(midnight)).toEqual({ 'a.com': { ms: 3000, visits: 2 } });
+  });
+
+  it('clears all usage and resets the tracker state in one step', async () => {
+    await freshDb();
+    const open = state({ domain: 'a.com', startedAt: 1, lastSeenAt: 5, flushedUntil: 2, visit: 'counted' });
+    await commitTracker(db, open, [
+      { date: '2025-01-01', hour: 3, domain: 'a.com', ms: 1000, visits: 1 },
+      { date: '2026-12-02', hour: 10, domain: 'b.com', ms: 2000, visits: 2 },
+    ]);
+
+    await clearUsage(db, INITIAL_STATE);
+    await expect(readUsage(db, '2000-01-01', '2100-01-01')).resolves.toEqual([]);
+    await expect(loadTrackerState(db)).resolves.toEqual(INITIAL_STATE);
+    // The open session's unflushed time is gone too.
+    await expect(readUsageForDays(db, '2000-01-01', '2100-01-01', 0)).resolves.toEqual([]);
   });
 });
