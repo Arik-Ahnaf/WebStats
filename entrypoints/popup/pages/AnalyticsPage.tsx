@@ -139,7 +139,7 @@ export function AnalyticsPage() {
       {confirmClear && (
         <ConfirmDialog
           title="Clear all browsing data?"
-          message="This permanently deletes the time and visits recorded for every website on this device. Your settings and Attention Guard limits are kept. This cannot be undone."
+          message="This permanently deletes the time and visits recorded for every website on this device. Your settings are kept, and time used today still counts toward your Attention Guard limits. This cannot be undone."
           cancelLabel="Keep data"
           confirmLabel="Clear data"
           onCancel={() => setConfirmClear(false)}

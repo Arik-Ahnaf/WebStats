@@ -163,9 +163,14 @@ export class TrackingService {
    * Deletes all recorded usage, including the open session's unsaved time, then
    * starts counting again from now. Runs between refreshes, so a refresh in
    * flight cannot write old time back. Rejects if the data could not be deleted.
+   *
+   * `beforeClear` runs in the same slot, right before the delete, while the
+   * stored usage still matches what the tracker has counted (such as to keep
+   * today's time for Attention Guard). If it rejects, nothing is deleted.
    */
-  async clearData(): Promise<void> {
+  async clearData(beforeClear?: () => Promise<void>): Promise<void> {
     const task = this.queue.then(async () => {
+      await beforeClear?.();
       await this.deps.store.clear(INITIAL_STATE);
       this.state = INITIAL_STATE;
     });

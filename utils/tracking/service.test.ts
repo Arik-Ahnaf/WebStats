@@ -208,7 +208,12 @@ describe('TrackingService', () => {
     await advance(10 * SEC);
     memory.store.clear.mockRejectedValueOnce(new Error('locked'));
 
-    await expect(service.clearData()).rejects.toThrow('locked');
+    const before = vi.fn(async () => {
+      // Runs before the delete, with the old usage still saved.
+      expect(memory.totals()['youtube.com']?.ms).toBe(10 * SEC);
+    });
+    await expect(service.clearData(before)).rejects.toThrow('locked');
+    expect(before).toHaveBeenCalledTimes(1);
     await advance(5 * SEC);
     expect(memory.totals()).toEqual({ 'youtube.com': { ms: 15 * SEC, visits: 1 } });
   });
