@@ -96,3 +96,8 @@
 - Turning Attention Guard off now asks for confirmation (`components/ConfirmDialog.tsx`): "Keep guard on" / "Turn off anyway".
 - Switching from Aggressive to Light mode waits for the next daily reset (`evaluateGuard` keeps today's Aggressive mode); the Guard page says so. Aggressive still applies at once.
 - Graph page: the disabled Custom range button shows a "will be implemented soon" tooltip.
+
+## 2026-12-11 02:20 UTC — Clear data button on the popup Analytics page
+- **What:** Added a "Clear data" button beside "View data" on the popup Analytics page. It asks for confirmation (`ConfirmDialog`: "Keep data" / "Clear data"), then the background deletes all usage history and the open session (`TrackingService.clearData`, `clearUsage`) in one transaction and resumes counting from now. Settings and Attention Guard state are kept. Today's time per site is saved first (`guard.carriedUsage`, `utils/guard/carried-usage.ts`) and still counts toward today's limits until the next reset, so clearing never gives an allowance back. Open pages drop their cached days via the `usage.clearedAt` storage key.
+- **Files:** entrypoints/popup/pages/AnalyticsPage.tsx, entrypoints/background.ts, utils/guard/carried-usage.ts, utils/tracking/{messages,service,usage-db}.ts, utils/stats/load.ts, hooks/useUsage.ts
+- **Verified:** `npm run compile`, `npm test` (160 passed, 7 new); both zips built; checked in Chromium via Playwright in dark and light themes: dialog, cancel, confirm, IndexedDB empty afterwards, settings kept, today's per-site time saved in `guard.carriedUsage`.

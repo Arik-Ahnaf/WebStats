@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { loadUsage } from '@/utils/stats/load';
 import { DEFAULT_RESET_HOUR, type Period } from '@/utils/stats/periods';
+import { usageClearedAtItem } from '@/utils/tracking/messages';
 import { clockAt, type Clock, type StatRecord } from '@/utils/stats/views';
 
 /** How often an open page re-reads today's usage, matching the tracker's heartbeat. */
@@ -46,9 +47,15 @@ export function useUsage(key: string, spanFor: (clock: Clock) => Period): UsageS
     };
     void refresh();
     const timer = setInterval(() => void refresh(), LIVE_REFRESH_MS);
+    // After "Clear data" (from this page or another), drop cached days and re-read at once.
+    const unwatch = usageClearedAtItem.watch(() => {
+      loadUsage.reset();
+      void refresh();
+    });
     return () => {
       cancelled = true;
       clearInterval(timer);
+      unwatch();
     };
     // spanFor is derived from key by the caller.
     // eslint-disable-next-line react-hooks/exhaustive-deps
