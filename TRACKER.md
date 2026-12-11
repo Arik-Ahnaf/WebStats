@@ -96,3 +96,8 @@
 - Turning Attention Guard off now asks for confirmation (`components/ConfirmDialog.tsx`): "Keep guard on" / "Turn off anyway".
 - Switching from Aggressive to Light mode waits for the next daily reset (`evaluateGuard` keeps today's Aggressive mode); the Guard page says so. Aggressive still applies at once.
 - Graph page: the disabled Custom range button shows a "will be implemented soon" tooltip.
+
+## 2026-12-11 03:01 UTC — Light Guard close button matches the FigCraft design
+- **What:** The Light mode blocker's close button is now the design's solid circle-xmark (filled #f2f2f2 circle with the cross cut out), 128 design px at 120 px from the top and 89 px from the right of the 1877 × 1047 frame, replacing the thin white stroked cross.
+- **Files:** `entrypoints/guard.content/overlay.ts`, `entrypoints/guard.content/overlay.css`.
+- **Verified:** `npm run compile` and `npm test` (153 passed); rendered the button in Chromium and compared it with the "Attention Guard Light mode" frame.
