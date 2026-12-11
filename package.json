@@ -2,7 +2,7 @@
   "name": "webstats",
   "description": "Privacy-focused time tracking and analytics for the websites you visit, with an optional Attention Guard blocker.",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "scripts": {
     "dev": "wxt",

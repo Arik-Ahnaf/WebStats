@@ -15,7 +15,7 @@ WebStats isn't in the browser stores yet, so you install it from a release zip, 
 
 ### Chrome, Brave, Edge and other Chromium browsers
 
-1. Download `webstats-1.0.0-chrome.zip` and unzip it to a folder you'll keep. The browser loads the extension from that folder.
+1. Download `webstats-1.0.1-chrome.zip` and unzip it to a folder you'll keep. The browser loads the extension from that folder.
 2. Open `chrome://extensions` (`brave://extensions` in Brave, `edge://extensions` in Edge).
 3. Turn on **Developer mode** (top right).
 4. Click **Load unpacked** and select the unzipped folder, the one that contains `manifest.json`.
@@ -23,7 +23,7 @@ WebStats isn't in the browser stores yet, so you install it from a release zip, 
 
 ### Firefox (115 or newer)
 
-1. Download `webstats-1.0.0-firefox.zip`.
+1. Download `webstats-1.0.1-firefox.zip`.
 2. Open `about:debugging#/runtime/this-firefox`.
 3. Click **Load Temporary Add-on…** and select the zip file, or `manifest.json` inside the unzipped folder.
 4. Click the WebStats toolbar icon and grant the permissions it asks for.

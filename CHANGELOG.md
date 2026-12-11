@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.1] - 2026-12-11
+
+### Added
+- Clear data button on the Analytics page that deletes your browsing history after a confirmation, keeping settings and Attention Guard state
+
+### Fixed
+- Clearing data no longer resets today's Attention Guard allowance: time already used today still counts toward limits until the next daily reset
+- Light mode blocker close button now matches the design
+
 ## [1.0.0] - 2026-12-03
 
 ### Added
