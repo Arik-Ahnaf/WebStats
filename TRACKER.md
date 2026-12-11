@@ -101,6 +101,7 @@
 - **What:** Added a "Clear data" button beside "View data" on the popup Analytics page. It asks for confirmation (`ConfirmDialog`: "Keep data" / "Clear data"), then the background deletes all usage history and the open session (`TrackingService.clearData`, `clearUsage`) in one transaction and resumes counting from now. Settings and Attention Guard state are kept. Today's time per site is saved first (`guard.carriedUsage`, `utils/guard/carried-usage.ts`) and still counts toward today's limits until the next reset, so clearing never gives an allowance back. Open pages drop their cached days via the `usage.clearedAt` storage key.
 - **Files:** entrypoints/popup/pages/AnalyticsPage.tsx, entrypoints/background.ts, utils/guard/carried-usage.ts, utils/tracking/{messages,service,usage-db}.ts, utils/stats/load.ts, hooks/useUsage.ts
 - **Verified:** `npm run compile`, `npm test` (160 passed, 7 new); both zips built; checked in Chromium via Playwright in dark and light themes: dialog, cancel, confirm, IndexedDB empty afterwards, settings kept, today's per-site time saved in `guard.carriedUsage`.
+
 ## 2026-12-11 03:01 UTC — Light Guard close button matches the FigCraft design
 - **What:** The Light mode blocker's close button is now the design's solid circle-xmark (filled #f2f2f2 circle with the cross cut out), 128 design px at 120 px from the top and 89 px from the right of the 1877 × 1047 frame, replacing the thin white stroked cross.
 - **Files:** `entrypoints/guard.content/overlay.ts`, `entrypoints/guard.content/overlay.css`.
