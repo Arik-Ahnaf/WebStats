@@ -146,16 +146,21 @@ button:focus-visible {
   filter: brightness(0.94);
 }
 
-/* Light mode only: 34 px, 93 px from the right and 100 px from the top of the frame. */
+/*
+ * Light mode only: the design's solid circle-xmark, a 128 px box (circle 102.4 px)
+ * 89 px from the right and 120 px from the top of the frame, filled fg #f2f2f2
+ * with the cross cut out so the backdrop shows through.
+ */
 .close {
   position: absolute;
-  top: calc(100 * var(--u));
-  right: calc(93 * var(--u));
+  top: calc(120 * var(--u));
+  right: calc(89 * var(--u));
   display: block;
-  width: max(24px, 34 * var(--u));
-  height: max(24px, 34 * var(--u));
-  color: #ffffff;
-  border-radius: 4px;
+  width: max(40px, 128 * var(--u));
+  height: max(40px, 128 * var(--u));
+  padding: 0;
+  color: #f2f2f2;
+  border-radius: 50%;
   transition: opacity 120ms ease;
 }
 

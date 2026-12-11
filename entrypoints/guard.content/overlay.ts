@@ -40,6 +40,13 @@ export interface GuardOverlay {
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** The design's "circle-xmark-solid-full" icon: a filled circle with the cross cut out, drawn in a 128 px box. */
+const CLOSE_PATH =
+  'M51.2 102.4C79.48 102.4 102.4 79.48 102.4 51.2C102.4 22.92 79.48 0 51.2 0C22.92 0 0 22.92 0 51.2C0 79.48 22.92 102.4 51.2 102.4Z' +
+  'M33.4 33.4C35.28 31.52 38.32 31.52 40.18 33.4L51.18 44.4L62.18 33.4C64.06 31.52 67.1 31.52 68.96 33.4C70.82 35.28 70.84 38.32 68.96 40.18' +
+  'L57.96 51.18L68.96 62.18C70.84 64.06 70.84 67.1 68.96 68.96C67.08 70.82 64.04 70.84 62.18 68.96L51.18 57.96L40.18 68.96' +
+  'C38.3 70.84 35.26 70.84 33.4 68.96C31.54 67.08 31.52 64.04 33.4 62.18L44.4 51.18L33.4 40.18C31.52 38.3 31.52 35.26 33.4 33.4Z';
 const SHIELD_PATH =
   'M112.625 20.919L64.625 0.919C63.163 0.312 61.595 0 60.012 0C58.43 0 56.862 0.312 55.4 0.919L7.4 20.919C2.925 22.769 0 27.144 0 31.994C0 81.619 28.625 115.919 55.375 127.069C58.325 128.294 61.65 128.294 64.6 127.069C86.025 118.144 120 87.319 120 31.994C120 27.144 117.075 22.769 112.625 20.919ZM60.025 111.569L60 16.319L103.975 34.644C103.15 72.494 83.45 99.919 60.025 111.569Z';
 
@@ -102,7 +109,7 @@ export function mountOverlay(initial: OverlayProps): GuardOverlay {
   adoptStyles(shadow);
 
   const closeButton = el('button', { type: 'button', class: 'close', 'aria-label': 'Close' }, [
-    svg('0 0 34 34', 'close-icon', 'M2 2L32 32M32 2L2 32', { stroke: 'currentColor', 'stroke-width': '6' }),
+    svg('0 0 128 128', 'close-icon', CLOSE_PATH, { transform: 'translate(12.8 12.8)', fill: 'currentColor' }),
   ]);
   const resetLine = el('p', { class: 'reset' });
   const exitButton = el('button', { type: 'button', class: 'exit' }, ['Exit']);
