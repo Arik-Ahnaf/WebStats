@@ -121,17 +121,47 @@
   color: var(--muted-color);
 }
 
+.periodStats {
+  display: flex;
+  align-items: flex-start;
+  margin-top: calc(12 * var(--u));
+}
+
+.periodStat {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Total column: 166 design px, then the divider at x 190 and the interaction column at x 214. */
+.periodStat:first-child {
+  flex: 0 0 calc(166 * var(--u));
+}
+
+.periodDivider {
+  flex: none;
+  width: 1px;
+  height: calc(80 * var(--u));
+  margin: calc(6 * var(--u)) calc(23 * var(--u)) 0 0;
+  background: var(--neutral-color);
+}
+
 .periodValue {
-  margin-top: calc(12 * var(--u)) !important;
-  font-size: max(calc(64 * var(--u)), 48px);
+  overflow: hidden;
+  font-size: max(calc(48 * var(--u)), 32px);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: calc(62 * var(--u));
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--fg-color);
 }
 
+.periodInteraction {
+  color: var(--primary-color);
+}
+
 .periodCaption {
-  margin-top: calc(6 * var(--u)) !important;
-  font-size: max(calc(16 * var(--u)), 12px);
+  margin-top: calc(4 * var(--u)) !important;
+  font-size: max(calc(14 * var(--u)), 11px);
   color: var(--muted-color);
 }
 

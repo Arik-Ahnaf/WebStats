@@ -2,7 +2,7 @@
  * IndexedDB storage for usage history and the tracker's open session.
  *
  * `usage` holds one record per local date, local hour and domain, with the
- * active time and visits in that hour. `meta` holds the tracker state. The
+ * active time, idle time and visits in that hour. `meta` holds the tracker state. The
  * tracker's usage and state are written in one transaction, so a crash can
  * never count the same time twice or lose a flush.
  *
@@ -26,6 +26,11 @@ export interface UsageRecord {
   domain: string;
   /** Active time in milliseconds. */
   ms: number;
+  /**
+   * Idle time in milliseconds: the domain was in front but the user was idle.
+   * Missing in records written before idle time was tracked; read it as 0.
+   */
+  idleMs?: number;
   /** Visits that started in this hour. */
   visits: number;
 }
@@ -85,6 +90,7 @@ export async function commitTracker(db: UsageDb, state: TrackerState, deltas: Us
             hour: d.hour,
             domain: d.domain,
             ms: (prev?.ms ?? 0) + d.ms,
+            idleMs: (prev?.idleMs ?? 0) + d.idleMs,
             visits: (prev?.visits ?? 0) + d.visits,
           }),
         ),
@@ -129,12 +135,12 @@ export async function readUsageForDays(
   from: string,
   to: string,
   resetHour: number,
-): Promise<(UsageRecord & { statsDate: string })[]> {
+): Promise<(UsageRecord & { idleMs: number; statsDate: string })[]> {
   const [stored, state] = await Promise.all([
     readUsage(db, from, resetHour > 0 ? addDays(to, 1) : to),
     loadTrackerState(db),
   ]);
-  const records = mergeDeltas([...stored, ...unflushedUsage(state)]);
+  const records = mergeDeltas([...stored.map((r) => ({ ...r, idleMs: r.idleMs ?? 0 })), ...unflushedUsage(state)]);
   return records
     .map((r) => ({ ...r, statsDate: statsDate(r.date, r.hour, resetHour) }))
     .filter((r) => r.statsDate >= from && r.statsDate <= to);

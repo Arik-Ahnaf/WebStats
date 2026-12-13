@@ -51,6 +51,32 @@
   margin: 0 -12px -12px;
 }
 
+.trendLegend {
+  display: flex;
+  gap: 16px;
+  height: 16px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trendLegend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--fg-color);
+}
+
+.trendDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
 .bars {
   margin-top: 8px;
 }

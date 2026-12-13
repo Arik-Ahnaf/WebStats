@@ -101,6 +101,12 @@ function memoryStore(initial: TrackerState = INITIAL_STATE) {
       }
       return out;
     },
+    /** Saved plus unflushed idle time per domain. */
+    idleTotals() {
+      const out: Record<string, number> = {};
+      for (const d of [...usage, ...unflushedUsage(saved)]) out[d.domain] = (out[d.domain] ?? 0) + d.idleMs;
+      return out;
+    },
   };
 }
 
@@ -241,14 +247,23 @@ describe('TrackingService', () => {
     expect(memory.totals()).toEqual({ 'youtube.com': { ms: 30 * SEC, visits: 1 } });
   });
 
-  it('pauses while idle and resumes on activity, but keeps counting audible tabs', async () => {
+  it('counts idle time apart while idle, resumes on activity, and keeps counting audible tabs', async () => {
     await startService();
     await advance(10 * SEC);
 
     browser.world.idle = 'idle';
     browser.events.idle.fire();
     await service.settled();
-    expect(memory.saved.session).toBeNull();
+    expect(memory.saved.session).toMatchObject({ domain: 'youtube.com', idle: true });
+    // No heartbeat while idle: only the fallback alarm stays set.
+    const commits = memory.store.commit.mock.calls.length;
+    await advance(30 * SEC);
+    expect(memory.store.commit.mock.calls.length).toBe(commits);
+    expect(browser.world.alarms.has(HEARTBEAT_ALARM)).toBe(true);
+    // The fallback alarm wakes the background and saves the idle run.
+    browser.events.alarm.fire({ name: HEARTBEAT_ALARM });
+    await service.settled();
+    expect(memory.idleTotals()).toEqual({ 'youtube.com': 30 * SEC });
 
     browser.world.tab = { ...browser.world.tab, audible: true };
     browser.events.updated.fire(1, { audible: true }, { active: true });
@@ -267,6 +282,22 @@ describe('TrackingService', () => {
     await service.settled();
     await advance(5 * SEC);
     expect(memory.totals()).toEqual({ 'youtube.com': { ms: 25 * SEC, visits: 1 } });
+    // Locked time is neither active nor idle.
+    expect(memory.idleTotals()).toEqual({ 'youtube.com': 30 * SEC });
+  });
+
+  it('does not check limits for idle time alone', async () => {
+    const onTracked = vi.fn();
+    await startService(memory.store, { onTracked });
+    browser.world.idle = 'idle';
+    browser.events.idle.fire();
+    await service.settled();
+    onTracked.mockClear();
+    vi.setSystemTime(T0 + 60 * SEC);
+    browser.events.alarm.fire({ name: HEARTBEAT_ALARM });
+    await service.settled();
+    expect(memory.idleTotals()['youtube.com']).toBe(60 * SEC);
+    expect(onTracked).not.toHaveBeenCalled();
   });
 
   it('applies settings changes right away', async () => {
@@ -357,7 +388,7 @@ describe('TrackingService', () => {
       expect((await loadTrackerState(db)).session).toBeNull();
       const stored = await readUsageForDays(db, '2026-12-02', '2026-12-02', 0);
       expect(stored).toEqual([
-        { date: '2026-12-02', hour: 10, domain: 'youtube.com', ms: 2 * MIN + 30 * SEC, visits: 1, statsDate: '2026-12-02' },
+        { date: '2026-12-02', hour: 10, domain: 'youtube.com', ms: 2 * MIN + 30 * SEC, idleMs: 0, visits: 1, statsDate: '2026-12-02' },
       ]);
     } finally {
       db.close();

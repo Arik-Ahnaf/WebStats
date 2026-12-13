@@ -27,8 +27,8 @@ function harness() {
       return state;
     },
     stored,
-    step(now: number, domain: string | null, freshStart = false) {
-      const result = step(state, { now, domain, freshStart });
+    step(now: number, domain: string | null, freshStart = false, idle = false) {
+      const result = step(state, { now, domain, freshStart, idle });
       state = result.state;
       stored.push(...result.deltas);
       return result;
@@ -37,6 +37,16 @@ function harness() {
     browse(domain: string | null, from: number, to: number) {
       for (let t = from; t <= to; t += HEARTBEAT_MS) this.step(t, domain);
       if ((to - from) % HEARTBEAT_MS !== 0) this.step(to, domain);
+    },
+    /** Steps every heartbeat from `from` to `to` (inclusive) while idle on one domain. */
+    idle(domain: string, from: number, to: number) {
+      for (let t = from; t <= to; t += HEARTBEAT_MS) this.step(t, domain, false, true);
+    },
+    /** Stored plus unflushed idle time per domain. */
+    idleTotals() {
+      const out: Record<string, number> = {};
+      for (const d of [...stored, ...unflushedUsage(state)]) out[d.domain] = (out[d.domain] ?? 0) + d.idleMs;
+      return out;
     },
     /** Stored plus unflushed usage per domain. */
     totals(includeUnflushed = true) {
@@ -79,6 +89,34 @@ describe('tracker', () => {
 
     // The pause is shorter than VISIT_GAP_MS, so it is still one visit.
     expect(h.totals()).toEqual({ 'youtube.com': { ms: 30 * SEC, visits: 1 } });
+  });
+
+  it('counts idle time apart from active time, without adding or splitting visits', () => {
+    h.browse('youtube.com', T0, T0 + 20 * SEC);
+    h.idle('youtube.com', T0 + 20 * SEC, T0 + 2 * MIN + 20 * SEC);
+    expect(h.state.session).toMatchObject({ domain: 'youtube.com', idle: true, visit: 'none' });
+    h.browse('youtube.com', T0 + 2 * MIN + 20 * SEC, T0 + 2 * MIN + 30 * SEC);
+    h.step(T0 + 2 * MIN + 30 * SEC, null);
+
+    expect(h.totals()).toEqual({ 'youtube.com': { ms: 30 * SEC, visits: 1 } });
+    expect(h.idleTotals()).toEqual({ 'youtube.com': 2 * MIN });
+    // The idle run was flushed every FLUSH_MS like an active one.
+    expect(h.stored.some((d) => d.idleMs > 0 && d.ms === 0)).toBe(true);
+  });
+
+  it('ends idle time when the user switches to another site or locks the screen', () => {
+    h.idle('youtube.com', T0, T0 + 30 * SEC);
+    h.browse('github.com', T0 + 30 * SEC, T0 + 40 * SEC);
+    h.step(T0 + 40 * SEC, null);
+    expect(h.idleTotals()).toEqual({ 'youtube.com': 30 * SEC, 'github.com': 0 });
+    expect(h.totals()['github.com']).toEqual({ ms: 10 * SEC, visits: 1 });
+  });
+
+  it('restores sessions saved before idle time existed, and idle sessions', () => {
+    const old = { domain: 'a.com', startedAt: T0, lastSeenAt: T0 + SEC, flushedUntil: T0, visit: 'counted' };
+    expect(restoreState({ version: 1, session: old, lastRun: null }).session).toEqual(old);
+    expect(restoreState({ version: 1, session: { ...old, idle: true }, lastRun: null }).session?.idle).toBe(true);
+    expect(restoreState({ version: 1, session: { ...old, idle: 'yes' }, lastRun: null }).session).toBeNull();
   });
 
   it('counts a new visit when switching back to a domain from another one', () => {

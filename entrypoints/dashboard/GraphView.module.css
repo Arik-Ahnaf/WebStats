@@ -214,8 +214,43 @@
 }
 
 .table .num {
-  width: 14%;
   text-align: right;
+}
+
+/* Column right edges from the design: 560, 700, 820, 960 and 1174 of the 1200 px card. */
+.table th:nth-child(2) {
+  width: 11%;
+}
+
+.table th:nth-child(3),
+.table th:nth-child(5) {
+  width: 12.2%;
+}
+
+.table th:nth-child(4) {
+  width: 10.5%;
+}
+
+.table th:nth-child(6) {
+  width: 18.6%;
+}
+
+.tableFoot {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  gap: calc(24 * var(--u));
+}
+
+.tableFoot .link {
+  align-self: center;
+}
+
+.tableFoot .idleNote {
+  margin: 0 0 0 auto;
+  font-size: max(calc(12 * var(--u)), 10px);
+  text-align: right;
+  color: var(--muted-color);
 }
 
 .site {
