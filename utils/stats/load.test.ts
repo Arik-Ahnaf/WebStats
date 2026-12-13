@@ -14,8 +14,8 @@ describe('createUsageLoader', () => {
       const open = vi.fn(async () => db);
       const load = createUsageLoader(open);
       await commitTracker(db, INITIAL_STATE, [
-        { date: '2026-12-01', hour: 9, domain: 'a.com', ms: 60_000, visits: 1 },
-        { date: '2026-12-02', hour: 9, domain: 'a.com', ms: 60_000, visits: 1 },
+        { date: '2026-12-01', hour: 9, domain: 'a.com', ms: 60_000, idleMs: 0, visits: 1 },
+        { date: '2026-12-02', hour: 9, domain: 'a.com', ms: 60_000, idleMs: 0, visits: 1 },
       ]);
       const span = { from: '2026-12-01', to: '2026-12-02' };
       const total = (rows: { ms: number }[]) => rows.reduce((s, r) => s + r.ms, 0);
@@ -31,8 +31,8 @@ describe('createUsageLoader', () => {
           lastRun: null,
         },
         [
-          { date: '2026-12-01', hour: 9, domain: 'a.com', ms: 5_000, visits: 0 },
-          { date: '2026-12-02', hour: 9, domain: 'a.com', ms: 10_000, visits: 0 },
+          { date: '2026-12-01', hour: 9, domain: 'a.com', ms: 5_000, idleMs: 0, visits: 0 },
+          { date: '2026-12-02', hour: 9, domain: 'a.com', ms: 10_000, idleMs: 0, visits: 0 },
         ],
       );
       const rows = await load(span, '2026-12-02', 0);
@@ -49,7 +49,7 @@ describe('createUsageLoader', () => {
     const db = await openUsageDb('load-reset-test');
     try {
       const load = createUsageLoader(async () => db);
-      await commitTracker(db, INITIAL_STATE, [{ date: '2026-12-01', hour: 9, domain: 'a.com', ms: 60_000, visits: 1 }]);
+      await commitTracker(db, INITIAL_STATE, [{ date: '2026-12-01', hour: 9, domain: 'a.com', ms: 60_000, idleMs: 0, visits: 1 }]);
       const span = { from: '2026-12-01', to: '2026-12-02' };
       expect(await load(span, '2026-12-02', 0)).toHaveLength(1);
 

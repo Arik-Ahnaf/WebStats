@@ -3,6 +3,11 @@
  * and Analytics pages and the full-page dashboard. Pure functions of the
  * records and the current time, so they are easy to test.
  *
+ * Two kinds of time: interaction time (`ms`, the user was active) and idle
+ * time (`idleMs`, the site was in front but the user was idle). "Total time"
+ * is both together. Charts, rankings and limits use interaction time unless a
+ * field says it is a total.
+ *
  * Comparisons with an earlier period use the same elapsed span of that
  * period ("today so far vs. yesterday by this time"), so a period that has
  * just started is not compared with a whole one.
@@ -31,7 +36,10 @@ export interface StatRecord {
   date: string;
   hour: number;
   domain: string;
+  /** Interaction (active) time. */
   ms: number;
+  /** Idle time. */
+  idleMs: number;
   visits: number;
 }
 
@@ -57,6 +65,8 @@ export function clockAt(now: number, resetHour: number): Clock {
 }
 
 const minutes = (ms: number) => ms / 60_000;
+/** Interaction plus idle time of a record, in minutes. */
+const totalMinutesOf = (r: StatRecord) => (r.ms + r.idleMs) / 60_000;
 
 export function inPeriod(r: StatRecord, p: Period): boolean {
   return r.statsDate >= p.from && r.statsDate <= p.to;
@@ -64,16 +74,20 @@ export function inPeriod(r: StatRecord, p: Period): boolean {
 
 export interface DomainTotal {
   name: string;
+  /** Interaction time. */
   minutes: number;
+  /** Interaction plus idle time. */
+  totalMinutes: number;
   visits: number;
 }
 
-/** Time and visits per domain, most time first. */
+/** Time and visits per domain, most interaction time first. */
 export function totalsByDomain(records: StatRecord[]): DomainTotal[] {
   const byDomain = new Map<string, DomainTotal>();
   for (const r of records) {
-    const t = byDomain.get(r.domain) ?? { name: r.domain, minutes: 0, visits: 0 };
+    const t = byDomain.get(r.domain) ?? { name: r.domain, minutes: 0, totalMinutes: 0, visits: 0 };
     t.minutes += minutes(r.ms);
+    t.totalMinutes += totalMinutesOf(r);
     t.visits += r.visits;
     byDomain.set(r.domain, t);
   }
@@ -181,8 +195,11 @@ export interface AnalyticsData {
   trendSubtitle: string;
   /** Top four websites by time in the current period. */
   topSites: { name: string; minutes: number }[];
-  /** Totals for the last four periods, oldest first; the last one is the current period so far. */
-  trend: { label: string; minutes: number }[];
+  /**
+   * Interaction time (`minutes`) and total time including idle (`totalMinutes`)
+   * for the last four periods, oldest first; the last one is the current period so far.
+   */
+  trend: { label: string; minutes: number; totalMinutes: number }[];
   /** Top six websites by visits in the current period. */
   mostVisited: { name: string; visits: number }[];
 }
@@ -205,8 +222,12 @@ export function buildAnalyticsData(range: RangeKey, records: StatRecord[], clock
   const inCurrent = records.filter((r) => inPeriod(r, current));
   const trend = Array.from({ length: TREND_PERIODS }, (_, i) => {
     const period = shiftPeriod(range, current, i + 1 - TREND_PERIODS);
-    const total = records.filter((r) => inPeriod(r, period)).reduce((sum, r) => sum + minutes(r.ms), 0);
-    return { label: trendLabel(range, period), minutes: total };
+    const inTrendPeriod = records.filter((r) => inPeriod(r, period));
+    return {
+      label: trendLabel(range, period),
+      minutes: inTrendPeriod.reduce((sum, r) => sum + minutes(r.ms), 0),
+      totalMinutes: inTrendPeriod.reduce((sum, r) => sum + totalMinutesOf(r), 0),
+    };
   });
   return {
     rangeLabel: rangeOptions.find((o) => o.value === range)?.label ?? '',
@@ -233,13 +254,13 @@ export interface DashboardData {
   rangeLabel: string;
   /** The period compared against, such as "last month". */
   previousLabel: string;
-  /** "Daily browsing time · 1–30 November". */
+  /** "Daily interaction time · 1–30 November". */
   activitySubtitle: string;
   /** Unit of one activity point, used by the average card. */
   pointUnit: PointUnit;
-  /** Browsing time per point in the current period, up to now. */
+  /** Interaction time per point in the current period, up to now. */
   activity: ActivityPoint[];
-  /** Browsing time per point over the same span of the previous period, aligned by index. */
+  /** Interaction time per point over the same span of the previous period, aligned by index. */
   previousActivity: number[];
   /**
    * Previous period's time up to the same moment: its last point is counted
@@ -248,6 +269,8 @@ export interface DashboardData {
   previousComparableMinutes: number;
   /** Point to highlight when the chart first appears: the current one. */
   highlightIndex: number;
+  /** Idle time in the current period so far, in minutes. */
+  idleMinutes: number;
   /** Time on the top four websites, in minutes. */
   topSites: { name: string; minutes: number }[];
   /** Visit counts for the top six websites. */
@@ -268,14 +291,14 @@ export function dashboardSpan(range: RangeKey, clock: Clock): Period {
 }
 
 function activitySubtitle(range: RangeKey, current: Period, clock: Clock): string {
-  if (range === 'today') return 'Hourly browsing time · Today';
+  if (range === 'today') return 'Hourly interaction time · Today';
   if (range === 'year') {
     const year = current.from.slice(0, 4);
     const lastMonth = Number(clock.today.slice(5, 7));
     const span = lastMonth === 1 ? MONTH_NAMES[0] : `${MONTH_NAMES[0]}–${MONTH_NAMES[lastMonth - 1]}`;
-    return `Monthly browsing time · ${span} ${year}`;
+    return `Monthly interaction time · ${span} ${year}`;
   }
-  return `Daily browsing time · ${formatDaySpan(current.from, clock.today)}`;
+  return `Daily interaction time · ${formatDaySpan(current.from, clock.today)}`;
 }
 
 export function buildDashboardData(range: RangeKey, records: StatRecord[], clock: Clock): DashboardData {
@@ -299,18 +322,22 @@ export function buildDashboardData(range: RangeKey, records: StatRecord[], clock
     previousActivity,
     previousComparableMinutes,
     highlightIndex: count - 1,
+    idleMinutes: inCurrent.reduce((sum, r) => sum + minutes(r.idleMs), 0),
     topSites: topByTime(inCurrent, 4),
     mostVisited: topByVisits(inCurrent, 6),
   };
 }
 
 export interface DashboardSummary {
+  /** Interaction time. */
   totalMinutes: number;
+  /** Interaction plus idle time. */
+  totalWithIdleMinutes: number;
   /** The previous period up to the same moment. */
   previousTotalMinutes: number;
   /** Percent change against the previous period, or null when it had no data. */
   changePercent: number | null;
-  /** Average per active point (day, hour or month with any browsing). */
+  /** Interaction time per active point (day, hour or month with any browsing). */
   averageMinutes: number;
   activePoints: number;
   totalVisits: number;
@@ -329,6 +356,7 @@ export function summarize(data: DashboardData): DashboardSummary {
   );
   return {
     totalMinutes,
+    totalWithIdleMinutes: totalMinutes + data.idleMinutes,
     previousTotalMinutes,
     changePercent: percentChange(totalMinutes, previousTotalMinutes),
     averageMinutes: activePoints > 0 ? totalMinutes / activePoints : 0,

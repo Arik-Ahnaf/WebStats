@@ -17,7 +17,7 @@ interface PermissionItem {
  */
 const PERMISSIONS: PermissionItem[] = [
   { initial: 'T', name: 'Access browser tabs', description: 'See which website is open to time it.' },
-  { initial: 'I', name: 'Detect when you’re idle', description: 'Pause tracking when you step away.' },
+  { initial: 'I', name: 'Detect idle state', description: 'Pause tracking when you step away.' },
   { initial: 'S', name: 'Store data locally', description: 'Keep your stats on this device only.' },
   { initial: 'W', name: 'Access all websites', description: 'Show the Guard screen when a limit is hit.' },
 ];

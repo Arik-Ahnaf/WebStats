@@ -8,8 +8,10 @@
  *   the browser is minimized), the tab is private (incognito), the page is not
  *   a tracked URL, or its site is excluded.
  * - A locked screen always pauses tracking.
- * - With idle detection on, no input for the threshold pauses tracking,
- *   unless the active tab is playing audio (watching a video counts).
+ * - With idle detection on, no input for the threshold pauses active time,
+ *   unless the active tab is playing audio (watching a video counts). The
+ *   time still counts, as idle time on that domain, until the user is back or
+ *   the screen locks.
  */
 import { isExcludedHost, parseTrackedUrl } from './domain';
 import type { TrackingSettings } from './settings';
@@ -29,8 +31,17 @@ export interface BrowserStateApi {
   };
 }
 
-/** The domain to count time for right now, or null when nothing should be counted. */
-export async function observeActiveDomain(api: BrowserStateApi, settings: TrackingSettings): Promise<string | null> {
+/** What to count right now: time on `domain`, as idle time when `idle` is true. */
+export interface Observation {
+  domain: string;
+  idle: boolean;
+}
+
+/** What to count time for right now, or null when nothing should be counted. */
+export async function observeActiveDomain(
+  api: BrowserStateApi,
+  settings: TrackingSettings,
+): Promise<Observation | null> {
   if (!settings.enabled) return null;
 
   // Rejects when no window is open, such as while the browser is closing.
@@ -45,7 +56,5 @@ export async function observeActiveDomain(api: BrowserStateApi, settings: Tracki
 
   const idle = await api.idle.queryState(settings.idleThresholdSeconds);
   if (idle === 'locked') return null;
-  if (idle === 'idle' && settings.idleDetection && !tab.audible) return null;
-
-  return target.domain;
+  return { domain: target.domain, idle: idle === 'idle' && settings.idleDetection && !tab.audible };
 }

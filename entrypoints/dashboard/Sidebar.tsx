@@ -21,7 +21,10 @@ interface SidebarProps {
   onViewChange: (view: ViewKey) => void;
   /** Caption above the big number, such as "This month". */
   periodLabel: string;
+  /** Total time in the period, including idle time. */
   totalMinutes: number;
+  /** Interaction (active) time in the period. */
+  interactionMinutes: number;
   guardActive: boolean;
 }
 
@@ -32,7 +35,14 @@ const navItems: { key: ViewKey; label: string; icon: string }[] = [
 ];
 
 /** Left navigation panel of the full-page view. */
-export function Sidebar({ view, onViewChange, periodLabel, totalMinutes, guardActive }: SidebarProps) {
+export function Sidebar({
+  view,
+  onViewChange,
+  periodLabel,
+  totalMinutes,
+  interactionMinutes,
+  guardActive,
+}: SidebarProps) {
   const [, setAppearance] = useStoredSettings(appearanceSettingsItem, normalizeAppearanceSettings);
   const nextTheme = useResolvedTheme() === 'dark' ? 'light' : 'dark';
   const themeLabel = `Switch to ${nextTheme} theme`;
@@ -76,8 +86,19 @@ export function Sidebar({ view, onViewChange, periodLabel, totalMinutes, guardAc
 
       <div className={styles.period}>
         <p className={styles.periodLabel}>{periodLabel}</p>
-        <p className={styles.periodValue}>{formatCompactDuration(totalMinutes)}</p>
-        <p className={styles.periodCaption}>of browsing, made visible.</p>
+        <div className={styles.periodStats}>
+          <div className={styles.periodStat}>
+            <p className={styles.periodValue}>{formatCompactDuration(totalMinutes)}</p>
+            <p className={styles.periodCaption}>Total time, incl. idle</p>
+          </div>
+          <span className={styles.periodDivider} aria-hidden="true" />
+          <div className={styles.periodStat}>
+            <p className={`${styles.periodValue} ${styles.periodInteraction}`}>
+              {formatCompactDuration(interactionMinutes)}
+            </p>
+            <p className={styles.periodCaption}>Interaction time</p>
+          </div>
+        </div>
       </div>
 
       <div className={styles.guard}>

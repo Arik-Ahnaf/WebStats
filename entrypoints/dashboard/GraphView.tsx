@@ -10,9 +10,14 @@ interface GraphViewProps {
   data: GraphData;
 }
 
-type SortKey = 'time' | 'visits' | 'name';
-const sortLabels: Record<SortKey, string> = { time: 'Time spent', visits: 'Visits', name: 'Name' };
-const sortOrder: SortKey[] = ['time', 'visits', 'name'];
+type SortKey = 'time' | 'total' | 'visits' | 'name';
+const sortLabels: Record<SortKey, string> = {
+  time: 'Interaction time',
+  total: 'Total time',
+  visits: 'Visits',
+  name: 'Name',
+};
+const sortOrder: SortKey[] = ['time', 'total', 'visits', 'name'];
 const TABLE_ROWS = 6;
 
 /** Opacity steps of the heatmap legend, from the design. */
@@ -31,7 +36,8 @@ function formatSession(minutes: number | null): string {
 
 function sortSites(sites: SiteRow[], key: SortKey): SiteRow[] {
   const out = [...sites];
-  if (key === 'visits') out.sort((a, b) => b.visits - a.visits || b.minutes - a.minutes);
+  if (key === 'total') out.sort((a, b) => b.totalMinutes - a.totalMinutes || b.minutes - a.minutes);
+  else if (key === 'visits') out.sort((a, b) => b.visits - a.visits || b.minutes - a.minutes);
   else if (key === 'name') out.sort((a, b) => a.name.localeCompare(b.name));
   return out;
 }
@@ -99,7 +105,7 @@ export function GraphView({ data }: GraphViewProps) {
         <section className={`${styles.card} ${styles.trends}`}>
           <h2 className={styles.cardTitle}>Site trends</h2>
           <p className={styles.cardSubtitle}>
-            {data.trendUnit} minutes · Top {data.trends.length} websites · {data.periodName}
+            {data.trendUnit} interaction minutes · Top {data.trends.length} websites · {data.periodName}
           </p>
           <div ref={chartRef} className={styles.trendChart}>
             {trendSeries.length > 0 && chartSize.width > 0 && chartSize.height > 0 && (
@@ -145,7 +151,8 @@ export function GraphView({ data }: GraphViewProps) {
             <thead>
               <tr>
                 <th>Website</th>
-                <th className={styles.num}>Time spent</th>
+                <th className={styles.num}>Total time</th>
+                <th className={styles.num}>Interaction</th>
                 <th className={styles.num}>Visits</th>
                 <th className={styles.num}>Avg. session</th>
                 <th className={styles.num}>Vs. {previousTitle.toLowerCase()}</th>
@@ -162,6 +169,7 @@ export function GraphView({ data }: GraphViewProps) {
                       {s.name}
                     </span>
                   </td>
+                  <td className={`${styles.num} ${styles.muted}`}>{formatCompactDuration(s.totalMinutes)}</td>
                   <td className={`${styles.num} ${styles.strong}`}>{formatCompactDuration(s.minutes)}</td>
                   <td className={styles.num}>{s.visits.toLocaleString()}</td>
                   <td className={styles.num}>{formatSession(s.avgSessionMinutes)}</td>
@@ -176,7 +184,7 @@ export function GraphView({ data }: GraphViewProps) {
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={5} className={styles.muted}>
+                  <td colSpan={6} className={styles.muted}>
                     No browsing recorded yet
                   </td>
                 </tr>
@@ -184,11 +192,14 @@ export function GraphView({ data }: GraphViewProps) {
             </tbody>
           </table>
         </div>
-        {sorted.length > TABLE_ROWS && (
-          <button type="button" className={styles.link} onClick={() => setShowAll((v) => !v)}>
-            {showAll ? '← Show top websites' : 'Show all websites →'}
-          </button>
-        )}
+        <div className={styles.tableFoot}>
+          {sorted.length > TABLE_ROWS && (
+            <button type="button" className={styles.link} onClick={() => setShowAll((v) => !v)}>
+              {showAll ? '← Show top websites' : 'Show all websites →'}
+            </button>
+          )}
+          <p className={styles.idleNote}>Total time includes idle time. Interaction time only counts active use.</p>
+        </div>
       </section>
     </div>
   );

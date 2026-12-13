@@ -59,7 +59,8 @@ export function App() {
         view={view}
         onViewChange={changeView}
         periodLabel={rangeLabel}
-        totalMinutes={summary?.totalMinutes ?? 0}
+        totalMinutes={summary?.totalWithIdleMinutes ?? 0}
+        interactionMinutes={summary?.totalMinutes ?? 0}
         guardActive={guard?.enabled ?? false}
       />
 

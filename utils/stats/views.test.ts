@@ -13,24 +13,29 @@ import {
   type StatRecord,
 } from './views';
 
-const rec = (statsDate: string, hour: number, domain: string, minutes: number, visits = 0): StatRecord => ({
+const rec = (statsDate: string, hour: number, domain: string, minutes: number, visits = 0, idleMinutes = 0): StatRecord => ({
   statsDate,
   date: statsDate,
   hour,
   domain,
   ms: minutes * 60_000,
+  idleMs: idleMinutes * 60_000,
   visits,
 });
 
 const clock = (today: string, hour: number, hourFraction = 0): Clock => ({ today, hour, hourFraction, resetHour: 0 });
 
 describe('totalsByDomain', () => {
-  it('sums time and visits per domain, most time first', () => {
+  it('sums time and visits per domain, most interaction time first, with totals including idle time', () => {
     expect(
-      totalsByDomain([rec('2026-12-02', 1, 'a.com', 5, 1), rec('2026-12-02', 2, 'b.com', 9, 0), rec('2026-12-01', 3, 'a.com', 6, 2)]),
+      totalsByDomain([
+        rec('2026-12-02', 1, 'a.com', 5, 1, 4),
+        rec('2026-12-02', 2, 'b.com', 9, 0, 20),
+        rec('2026-12-01', 3, 'a.com', 6, 2),
+      ]),
     ).toEqual([
-      { name: 'a.com', minutes: 11, visits: 3 },
-      { name: 'b.com', minutes: 9, visits: 0 },
+      { name: 'a.com', minutes: 11, totalMinutes: 15, visits: 3 },
+      { name: 'b.com', minutes: 9, totalMinutes: 29, visits: 0 },
     ]);
   });
 });
@@ -98,16 +103,18 @@ describe('buildAnalyticsData', () => {
       rec('2026-12-02', 9, 'c.com', 30, 1),
       rec('2026-12-02', 9, 'd.com', 20),
       rec('2026-12-02', 9, 'e.com', 10, 1),
+      // Idle time counts toward the total line only.
+      rec('2026-12-02', 10, 'b.com', 0, 0, 25),
     ];
     const data = buildAnalyticsData('month', records, now);
     expect(data.rangeLabel).toBe('This month');
     expect(data.trendTitle).toBe('Monthly browsing time');
     expect(data.trendSubtitle).toBe('Last 4 months');
     expect(data.trend).toEqual([
-      { label: 'Sep', minutes: 60 },
-      { label: 'Oct', minutes: 120 },
-      { label: 'Nov', minutes: 30 },
-      { label: 'Dec', minutes: 150 },
+      { label: 'Sep', minutes: 60, totalMinutes: 60 },
+      { label: 'Oct', minutes: 120, totalMinutes: 120 },
+      { label: 'Nov', minutes: 30, totalMinutes: 30 },
+      { label: 'Dec', minutes: 150, totalMinutes: 175 },
     ]);
     expect(data.topSites.map((s) => s.name)).toEqual(['a.com', 'b.com', 'c.com', 'd.com']);
     // Sites with no visits are left out of the visit ranking.
@@ -143,7 +150,7 @@ describe('buildDashboardData', () => {
     );
     expect(data.rangeLabel).toBe('this month');
     expect(data.previousLabel).toBe('last month');
-    expect(data.activitySubtitle).toBe('Daily browsing time · 1–2 December');
+    expect(data.activitySubtitle).toBe('Daily interaction time · 1–2 December');
     expect(data.pointUnit).toBe('day');
     expect(data.activity).toEqual([
       { label: '1 Dec', longLabel: '1 December', minutes: 60 },
@@ -176,7 +183,7 @@ describe('buildDashboardData', () => {
     expect(data.activity[3]).toEqual({ label: '3 AM', longLabel: '3 AM', minutes: 15 });
     expect(data.previousActivity[3]).toBe(10);
     expect(data.previousActivity).toHaveLength(11);
-    expect(data.activitySubtitle).toBe('Hourly browsing time · Today');
+    expect(data.activitySubtitle).toBe('Hourly interaction time · Today');
     expect(data.highlightIndex).toBe(10);
   });
 
@@ -202,9 +209,9 @@ describe('buildDashboardData', () => {
     const data = buildDashboardData('year', [rec('2026-02-10', 1, 'a.com', 30)], clock('2026-12-02', 1));
     expect(data.activity).toHaveLength(12);
     expect(data.activity[1]).toEqual({ label: 'Feb', longLabel: 'February 2026', minutes: 30 });
-    expect(data.activitySubtitle).toBe('Monthly browsing time · January–December 2026');
+    expect(data.activitySubtitle).toBe('Monthly interaction time · January–December 2026');
     expect(buildDashboardData('year', [], clock('2026-01-05', 1)).activitySubtitle).toBe(
-      'Monthly browsing time · January 2026',
+      'Monthly interaction time · January 2026',
     );
   });
 });
@@ -224,11 +231,14 @@ describe('summarize', () => {
       previousActivity: [0, 0, 0],
       previousComparableMinutes: 0,
       highlightIndex: 2,
+      idleMinutes: 30,
       topSites: [],
       mostVisited: [],
     };
     const s = summarize(data);
     expect(s.averageMinutes).toBe(60);
+    expect(s.totalMinutes).toBe(120);
+    expect(s.totalWithIdleMinutes).toBe(150);
     expect(s.activePoints).toBe(2);
     expect(s.changePercent).toBeNull();
     expect(s.topVisited).toBeNull();

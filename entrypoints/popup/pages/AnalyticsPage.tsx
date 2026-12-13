@@ -99,6 +99,16 @@ export function AnalyticsPage() {
             <div className={styles.trend}>
               <TrendChart points={data.trend} />
             </div>
+            <ul className={styles.trendLegend}>
+              <li>
+                <span className={styles.trendDot} style={{ background: palette.primary }} />
+                Interaction time
+              </li>
+              <li>
+                <span className={styles.trendDot} style={{ background: palette.secondary }} />
+                Total time (incl. idle)
+              </li>
+            </ul>
           </Card>
 
           <Card

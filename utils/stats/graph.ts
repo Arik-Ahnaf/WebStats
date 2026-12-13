@@ -35,7 +35,10 @@ export const HEATMAP_SLOT_HOURS = 2;
 
 export interface SiteRow {
   name: string;
+  /** Interaction time. */
   minutes: number;
+  /** Interaction plus idle time. */
+  totalMinutes: number;
   visits: number;
   /** Average minutes per visit, or null with no visits. */
   avgSessionMinutes: number | null;
@@ -128,7 +131,7 @@ export function buildGraphData(range: RangeKey, records: StatRecord[], clock: Cl
   );
   const beforeByDomain = new Map(totalsByDomain(before).map((t) => [t.name, t.minutes]));
   const sites = totalsByDomain(inCurrent)
-    .filter((t) => t.minutes > 0)
+    .filter((t) => t.totalMinutes > 0)
     .map((t) => ({
       ...t,
       avgSessionMinutes: t.visits > 0 ? t.minutes / t.visits : null,

@@ -38,7 +38,7 @@ Key browser APIs: `tabs`, `windows` (focus), `idle` (inactivity), `alarms` (dail
 **Tracking**
 - Count time only for the active tab of the focused browser window. Time stops when the window loses focus, the tab changes, or the browser is minimized.
 - Group usage by domain, not URL. Subdomains and paths of one site roll up to the same domain entry: the registrable domain from the Public Suffix List, private suffixes included (`alice.github.io` stays separate from `bob.github.io`). The rule is documented in `utils/tracking/domain.ts`.
-- Optional inactivity detection with a configurable threshold, default 60 seconds. When idle, pause tracking; resume on activity.
+- Optional inactivity detection with a configurable threshold, default 60 seconds. When idle, stop counting interaction time and log the time as idle time on the same site instead (stored as `idleMs`); resume on activity. A locked screen counts as neither. The UI shows "Interaction time" (active) and "Total time" (active plus idle).
 - The MV3 background can be suspended at any time. Persist the in-progress session often enough that a suspend, crash, or restart loses at most a few seconds, and recover cleanly on startup.
 
 **Analytics**

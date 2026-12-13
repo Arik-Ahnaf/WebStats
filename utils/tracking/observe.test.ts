@@ -31,7 +31,7 @@ const settings = (patch: Partial<TrackingSettings> = {}): TrackingSettings => ({
 describe('observeActiveDomain', () => {
   it('returns the domain of the focused window’s active tab', async () => {
     const { api } = fakeApi();
-    await expect(observeActiveDomain(api, settings())).resolves.toBe('youtube.com');
+    await expect(observeActiveDomain(api, settings())).resolves.toEqual({ domain: 'youtube.com', idle: false });
     expect(api.tabs.query).toHaveBeenCalledWith({ active: true, windowId: 7 });
     expect(api.idle.queryState).toHaveBeenCalledWith(60);
   });
@@ -72,17 +72,23 @@ describe('observeActiveDomain', () => {
     expect(api.windows.getLastFocused).not.toHaveBeenCalled();
   });
 
-  it('pauses when idle, unless the tab is playing audio', async () => {
+  it('counts idle time when idle, unless the tab is playing audio', async () => {
     const idle = fakeApi({ idle: 'idle' });
-    await expect(observeActiveDomain(idle.api, settings({ idleThresholdSeconds: 120 }))).resolves.toBeNull();
+    await expect(observeActiveDomain(idle.api, settings({ idleThresholdSeconds: 120 }))).resolves.toEqual({
+      domain: 'youtube.com',
+      idle: true,
+    });
     expect(idle.api.idle.queryState).toHaveBeenCalledWith(120);
     const watching = fakeApi({ idle: 'idle', tab: { url: 'https://youtube.com/', audible: true, incognito: false } });
-    await expect(observeActiveDomain(watching.api, settings())).resolves.toBe('youtube.com');
+    await expect(observeActiveDomain(watching.api, settings())).resolves.toEqual({ domain: 'youtube.com', idle: false });
   });
 
   it('ignores idle when idle detection is off, but always pauses on a locked screen', async () => {
     const idle = fakeApi({ idle: 'idle' });
-    await expect(observeActiveDomain(idle.api, settings({ idleDetection: false }))).resolves.toBe('youtube.com');
+    await expect(observeActiveDomain(idle.api, settings({ idleDetection: false }))).resolves.toEqual({
+      domain: 'youtube.com',
+      idle: false,
+    });
     const locked = fakeApi({ idle: 'locked', tab: { url: 'https://youtube.com/', audible: true, incognito: false } });
     await expect(observeActiveDomain(locked.api, settings({ idleDetection: false }))).resolves.toBeNull();
   });

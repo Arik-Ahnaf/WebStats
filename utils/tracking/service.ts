@@ -199,20 +199,28 @@ export class TrackingService {
     this.state ??= await this.deps.store.load();
     this.freshStart ??= await this.detectFreshStart();
 
-    let domain = await observeActiveDomain(this.api, settings);
-    if (domain !== null && (await this.deps.isPaused?.(domain))) domain = null;
-    const result = step(this.state, { now: this.now(), domain, freshStart: this.freshStart });
+    let seen = await observeActiveDomain(this.api, settings);
+    if (seen !== null && (await this.deps.isPaused?.(seen.domain))) seen = null;
+    const result = step(this.state, {
+      now: this.now(),
+      domain: seen?.domain ?? null,
+      idle: seen?.idle ?? false,
+      freshStart: this.freshStart,
+    });
     if (result.changed) await this.deps.store.commit(result.state, result.deltas);
     this.state = result.state;
     this.freshStart = false;
 
     if (result.changed && this.deps.onTracked) {
-      const domains = new Set(result.deltas.map((d) => d.domain));
-      if (result.state.session) domains.add(result.state.session.domain);
+      // Only active time counts toward limits, so idle time alone needs no check.
+      const domains = new Set(result.deltas.filter((d) => d.ms > 0 || d.visits > 0).map((d) => d.domain));
+      const open = result.state.session;
+      if (open && !open.idle) domains.add(open.domain);
       if (domains.size > 0) this.deps.onTracked([...domains]);
     }
 
-    await this.syncWakeups(result.state.session !== null);
+    const open = result.state.session;
+    await this.syncWakeups(open === null ? 'off' : open.idle ? 'idle' : 'active');
   }
 
   private applySettings(value: unknown): TrackingSettings {
@@ -239,11 +247,18 @@ export class TrackingService {
     }
   }
 
-  /** Runs the heartbeat and the fallback alarm only while a domain is being tracked. */
-  private async syncWakeups(tracking: boolean): Promise<void> {
-    if (tracking && !this.heartbeat) {
+  /**
+   * Runs the heartbeat while active time is being tracked, and the fallback
+   * alarm while any time is. Idle time needs no heartbeat: the idle state event
+   * wakes the background when the user is back, and the alarm saves the idle
+   * run each minute in between, so a long idle spell does not keep the service
+   * worker running.
+   */
+  private async syncWakeups(mode: 'off' | 'idle' | 'active'): Promise<void> {
+    const tracking = mode !== 'off';
+    if (mode === 'active' && !this.heartbeat) {
       this.heartbeat = setInterval(() => void this.refresh(), HEARTBEAT_MS);
-    } else if (!tracking && this.heartbeat) {
+    } else if (mode !== 'active' && this.heartbeat) {
       clearInterval(this.heartbeat);
       this.heartbeat = null;
     }

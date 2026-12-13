@@ -37,7 +37,12 @@ export function DashboardView({ data }: DashboardViewProps) {
     <div className={styles.view}>
       <section className={styles.metrics} aria-label="Summary">
         <Metric
-          label="Total browsing time"
+          label="Total time"
+          value={formatCompactDuration(summary.totalWithIdleMinutes)}
+          note="Includes idle time"
+        />
+        <Metric
+          label="Interaction time"
           value={formatCompactDuration(summary.totalMinutes)}
           note={
             summary.changePercent == null
@@ -49,7 +54,7 @@ export function DashboardView({ data }: DashboardViewProps) {
         <Metric
           label={averageTitle[data.pointUnit]}
           value={formatCompactDuration(summary.averageMinutes)}
-          note={`${summary.activePoints} ${unitPlural[data.pointUnit]} of activity`}
+          note={`Interaction · ${summary.activePoints} ${unitPlural[data.pointUnit]}`}
         />
         <Metric
           label="Website visits"

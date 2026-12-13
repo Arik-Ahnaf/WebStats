@@ -18,6 +18,11 @@
  * - A gap longer than MAX_GAP_MS (computer asleep, timers frozen) or a clock
  *   that jumped backwards: the session is closed at its last heartbeat.
  *
+ * Idle time: while the user is idle on a tracked page (see `observe.ts`), the
+ * time goes into a separate idle run on that domain. It is stored as `idleMs`,
+ * apart from active `ms`, so totals, limits and charts of active time do not
+ * change. Idle runs add no visits and do not split up the visit around them.
+ *
  * Visits: a visit starts when the user starts looking at a domain, unless they
  * were last looking at the same domain less than VISIT_GAP_MS ago (so a short
  * pause, an untracked page or switching between two tabs of one site does not
@@ -51,6 +56,8 @@ export interface OpenSession {
   flushedUntil: number;
   /** pending: a new visit not written yet; counted: written; none: continues an earlier visit. */
   visit: 'pending' | 'counted' | 'none';
+  /** True for an idle run: its time is idle time. Missing in states saved before idle time existed. */
+  idle?: boolean;
 }
 
 export interface TrackerState {
@@ -67,7 +74,10 @@ export interface UsageDelta {
   /** Local hour of day, 0–23. */
   hour: number;
   domain: string;
+  /** Active time. */
   ms: number;
+  /** Idle time: the domain was in front, but the user was away from the keyboard and mouse. */
+  idleMs: number;
   visits: number;
 }
 
@@ -75,6 +85,8 @@ export interface StepInput {
   now: number;
   /** Domain being looked at right now, or null when nothing should be counted. */
   domain: string | null;
+  /** True when the user is idle on `domain`, so its time is idle time. */
+  idle?: boolean;
   /** True on the first step after the browser or extension (re)started. */
   freshStart: boolean;
 }
@@ -103,7 +115,8 @@ export function restoreState(value: unknown): TrackerState {
     Number.isFinite(s.flushedUntil) &&
     s.startedAt <= s.flushedUntil &&
     s.flushedUntil <= s.lastSeenAt &&
-    (s.visit === 'pending' || s.visit === 'counted' || s.visit === 'none')
+    (s.visit === 'pending' || s.visit === 'counted' || s.visit === 'none') &&
+    (s.idle === undefined || typeof s.idle === 'boolean')
       ? { ...s }
       : null;
   const r = v.lastRun;
@@ -114,6 +127,7 @@ export function restoreState(value: unknown): TrackerState {
 /** Advances the tracker to `input.now`. */
 export function step(prev: TrackerState, input: StepInput): StepResult {
   const { now, domain, freshStart } = input;
+  const idle = domain !== null && input.idle === true;
   const deltas: UsageDelta[] = [];
   let session = prev.session;
   let lastRun = prev.lastRun;
@@ -121,8 +135,8 @@ export function step(prev: TrackerState, input: StepInput): StepResult {
 
   const end = (s: OpenSession, at: number) => {
     deltas.push(...flushSession(s, at).deltas);
-    // Runs too short for a visit don't break up the visit around them.
-    if (at - s.startedAt >= MIN_VISIT_MS || lastRun?.domain === s.domain) {
+    // Idle runs, and runs too short for a visit, don't break up the visit around them.
+    if (!s.idle && (at - s.startedAt >= MIN_VISIT_MS || lastRun?.domain === s.domain)) {
       lastRun = { domain: s.domain, endedAt: at };
     }
     session = null;
@@ -136,7 +150,7 @@ export function step(prev: TrackerState, input: StepInput): StepResult {
     } else {
       session = { ...session, lastSeenAt: now };
       changed = true;
-      if (domain !== session.domain) {
+      if (domain !== session.domain || idle !== (session.idle === true)) {
         end(session, now);
       } else if (now - session.flushedUntil >= FLUSH_MS) {
         const flushed = flushSession(session, now);
@@ -148,13 +162,15 @@ export function step(prev: TrackerState, input: StepInput): StepResult {
 
   if (!session && domain) {
     const continues =
-      lastRun !== null && lastRun.domain === domain && now >= lastRun.endedAt && now - lastRun.endedAt < VISIT_GAP_MS;
+      idle ||
+      (lastRun !== null && lastRun.domain === domain && now >= lastRun.endedAt && now - lastRun.endedAt < VISIT_GAP_MS);
     session = {
       domain,
       startedAt: now,
       lastSeenAt: now,
       flushedUntil: now,
       visit: continues ? 'none' : 'pending',
+      ...(idle ? { idle: true } : {}),
     };
     changed = true;
   }
@@ -168,13 +184,18 @@ function flushSession(s: OpenSession, until: number): { session: OpenSession; de
   const deltas: UsageDelta[] = [];
   if (until > session.flushedUntil) {
     for (const piece of splitByLocalHour(session.flushedUntil, until)) {
-      deltas.push({ ...piece, domain: session.domain, visits: 0 });
+      const { date, hour, ms } = piece;
+      deltas.push(
+        session.idle
+          ? { date, hour, domain: session.domain, ms: 0, idleMs: ms, visits: 0 }
+          : { date, hour, domain: session.domain, ms, idleMs: 0, visits: 0 },
+      );
     }
     session.flushedUntil = until;
   }
   if (session.visit === 'pending' && until - session.startedAt >= MIN_VISIT_MS) {
     const { startedAt } = session;
-    deltas.push({ date: localDateKey(startedAt), hour: localHour(startedAt), domain: session.domain, ms: 0, visits: 1 });
+    deltas.push({ date: localDateKey(startedAt), hour: localHour(startedAt), domain: session.domain, ms: 0, idleMs: 0, visits: 1 });
     session.visit = 'counted';
   }
   return { session, deltas };
@@ -196,6 +217,7 @@ export function mergeDeltas(deltas: UsageDelta[]): UsageDelta[] {
     const prev = byKey.get(key);
     if (prev) {
       prev.ms += d.ms;
+      prev.idleMs += d.idleMs;
       prev.visits += d.visits;
     } else {
       byKey.set(key, { ...d });
