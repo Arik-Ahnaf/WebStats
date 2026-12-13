@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.0] - 2026-12-13
+
+### Added
+- Idle time: while you are idle on a site, the time is now logged as idle time for that site instead of being dropped
+- Total time (including idle) alongside interaction time in the popup's trend chart, the dashboard's sidebar and summary cards, and the Graph page's website table
+
 ## [1.1.0] - 2026-12-11
 
 Same changes as 1.0.1, released as a minor version because it adds a feature.
