@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  escapeHtml,
   durationAxisRange,
   formatCompactDuration,
   formatDuration,
@@ -69,5 +70,13 @@ describe('formatPercentDelta', () => {
     expect(formatPercentDelta(-13.386)).toBe('↓ 13.4%');
     expect(formatPercentDelta(5)).toBe('↑ 5%');
     expect(formatPercentDelta(0.01)).toBe('0%');
+  });
+});
+
+describe('escapeHtml', () => {
+  it('escapes markup characters and keeps plain text', () => {
+    expect(escapeHtml('<img src=x onerror="a()">')).toBe('&#60;img src=x onerror=&#34;a()&#34;&#62;');
+    expect(escapeHtml("a & 'b'")).toBe('a &#38; &#39;b&#39;');
+    expect(escapeHtml('example.co.uk')).toBe('example.co.uk');
   });
 });

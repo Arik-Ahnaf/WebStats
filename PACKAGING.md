@@ -7,7 +7,7 @@ Packages are built with WXT's built-in `zip` command. Distribution channels are 
 | Target | Format | Tool | Status |
 |---|---|---|---|
 | Chromium (Chrome, Edge, Brave, ...) | `.zip` of the MV3 build | `wxt zip` | Working |
-| Firefox | `.zip` of the MV3 build, plus a sources `.zip` for AMO review | `wxt zip -b firefox --mv3` | Working |
+| Firefox | `.zip` of the MV3 build, plus a sources `.zip` for AMO review | `npm run amo` (`web-ext lint` + `web-ext build`, `git archive` for sources) | Working |
 | Store listings | Chrome Web Store, Firefox Add-ons (AMO), Microsoft Edge Add-ons | Store dashboards | Undecided |
 
 ## Before You Package
@@ -24,6 +24,14 @@ npm run zip:firefox # wxt zip -b firefox --mv3
 ```
 
 Output in `dist/`: `<name>-<version>-chrome.zip`, `<name>-<version>-firefox.zip`, and `<name>-<version>-sources.zip` (AMO requires source code because the bundle is minified).
+
+### Firefox Add-ons (AMO) submission
+
+```bash
+npm run amo   # build:firefox, web-ext lint, web-ext build, then the sources zip
+```
+
+Output in `dist/amo/`: `webstats-<version>-firefox.zip` (upload as the add-on) and `webstats-<version>-sources.zip` (upload when AMO asks for source code). The sources zip is `git archive HEAD` (`scripts/zip-sources.mjs`), so commit first; the script refuses to run with uncommitted changes. Reviewers rebuild it with the steps in [SOURCE_BUILD_README.md](SOURCE_BUILD_README.md). `web-ext lint` must show no errors; the remaining innerHTML warnings come from React DOM and ECharts and are explained there. The gecko `id` (`webstats@arik-ahnaf`) is permanent once uploaded.
 
 ## Signing
 
