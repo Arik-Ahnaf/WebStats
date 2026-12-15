@@ -21,7 +21,7 @@ WebStats isn't in the browser stores yet, so you install it from a release zip, 
 4. Click **Load unpacked** and select the unzipped folder, the one that contains `manifest.json`.
 5. Pin WebStats from the extensions menu in the toolbar, then click its icon and grant the permissions it asks for.
 
-### Firefox (115 or newer)
+### Firefox (140 or newer)
 
 1. Download `webstats-1.2.0-firefox.zip`.
 2. Open `about:debugging#/runtime/this-firefox`.

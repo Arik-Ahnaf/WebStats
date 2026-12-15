@@ -9,7 +9,7 @@ WebStats is a privacy-focused, cross-browser extension that measures how much ti
 | Target | Minimum version | Architecture | Notes |
 |---|---|---|---|
 | Chromium browsers (Chrome, Edge, Brave, Opera, Vivaldi) | Chrome 110+ | Any | Primary target. Background runs as an MV3 service worker. |
-| Firefox-based browsers | Firefox 115 ESR+ | Any | Must be built as MV3 (WXT defaults Firefox to MV2). Background runs as an event page. |
+| Firefox-based browsers | Firefox 140 ESR+ | Any | Must be built as MV3 (WXT defaults Firefox to MV2). Background runs as an event page. |
 | Desktop OS | Windows, macOS, Linux | x64, arm64 | Follows the browser; no OS-specific code. Mobile browsers are out of scope (TBD). |
 
 ## Tech Stack
@@ -28,6 +28,7 @@ Versions marked (planned) are not installed yet; the rest are in `package.json`.
 | Settings and guard state | `browser.storage.local` (via WXT `storage`) | |
 | Package manager | npm | bundled with Node.js |
 | Runtime for tooling | Node.js | 20 LTS or newer |
+| Firefox lint and AMO zip | `web-ext` (`npm run lint:firefox`, `npm run amo`) | 10.x |
 | Unit tests | Vitest + `fake-indexeddb`; browser APIs as small injected fakes (or the WXT fake browser, `wxt/testing`) | Vitest 3 |
 | E2E tests | Playwright (Chromium, unpacked extension) | (planned) |
 

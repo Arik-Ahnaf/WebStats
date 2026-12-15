@@ -63,3 +63,8 @@ export function formatPercentDelta(change: number): string {
   if (rounded === 0) return '0%';
   return `${change < 0 ? '↓' : '↑'} ${rounded}%`;
 }
+
+/** Escapes text for HTML strings, such as ECharts tooltips, which ECharts sets as innerHTML. */
+export function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}

@@ -11,6 +11,10 @@
     "build:firefox": "wxt build -b firefox --mv3",
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox --mv3",
+    "lint:firefox": "web-ext lint --source-dir dist/firefox-mv3",
+    "amo": "npm run build:firefox && npm run lint:firefox && npm run amo:zip && npm run amo:sources",
+    "amo:zip": "web-ext build --source-dir dist/firefox-mv3 --artifacts-dir dist/amo --filename webstats-{version}-firefox.zip --overwrite-dest",
+    "amo:sources": "node scripts/zip-sources.mjs",
     "compile": "tsc --noEmit",
     "postinstall": "wxt prepare",
     "test": "vitest run"
@@ -30,6 +34,10 @@
     "fake-indexeddb": "^6.2.8",
     "typescript": "^5.9.3",
     "vitest": "^3.2.7",
+    "web-ext": "^10.10.0",
     "wxt": "^0.21.5"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

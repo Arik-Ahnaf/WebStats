@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { usePalette } from '@/hooks/useTheme';
-import { formatDuration } from '@/utils/format';
+import { escapeHtml, formatDuration } from '@/utils/format';
 import { EChart } from './EChart';
 
 interface SiteTrendsChartProps {
@@ -43,10 +43,10 @@ export function SiteTrendsChart({ labels, series, width, height }: SiteTrendsCha
             .map((p) => {
               const s = series[p.seriesIndex];
               if (!s) return '';
-              return `<div><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${s.color};margin-right:6px"></span>${s.name}: <b>${formatDuration(s.points[i] ?? 0)}</b></div>`;
+              return `<div><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${s.color};margin-right:6px"></span>${escapeHtml(s.name)}: <b>${formatDuration(s.points[i] ?? 0)}</b></div>`;
             })
             .join('');
-          return `<div style="color:${palette.muted};margin-bottom:4px">${labels[i] ?? ''}</div>${rows}`;
+          return `<div style="color:${palette.muted};margin-bottom:4px">${escapeHtml(labels[i] ?? '')}</div>${rows}`;
         },
       },
       xAxis: {

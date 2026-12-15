@@ -9,7 +9,7 @@ Commands below work unless marked planned. Lint, format and E2E scripts do not e
 | Node.js | 20 LTS or newer | https://nodejs.org |
 | npm | bundled with Node.js | Comes with Node.js |
 | Chromium-based browser | 110+ | For manual testing and Playwright E2E |
-| Firefox | 115+ | For manual testing of the Firefox build |
+| Firefox | 140+ | For manual testing of the Firefox build |
 
 No OS-specific system dependencies. Builds are identical on Linux, macOS, and Windows, and one host builds both the Chromium and Firefox targets.
 
@@ -40,6 +40,7 @@ The popup is the `popup` entrypoint; the full-page dashboard is an extension pag
 | Check | Command |
 |---|---|
 | Type check | `npm run compile` (`tsc --noEmit`) |
+| Firefox lint | `npm run lint:firefox` (`web-ext lint` on `dist/firefox-mv3`; build first) |
 | Lint | `npm run lint` (ESLint, planned) |
 | Format | `npm run format:check` (Prettier, planned) |
 | Unit tests | `npm test` (Vitest; add the `WxtVitest()` plugin, fake browser APIs, and `fake-indexeddb` when tests need them) |
