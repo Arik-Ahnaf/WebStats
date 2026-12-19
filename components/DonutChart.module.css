@@ -3,6 +3,10 @@
   flex: none;
 }
 
+.canvas {
+  position: absolute;
+}
+
 .center {
   position: absolute;
   inset: 0;
