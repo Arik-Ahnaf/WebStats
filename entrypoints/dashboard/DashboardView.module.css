@@ -153,6 +153,7 @@
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0;
   gap: calc(10 * var(--u));
   max-width: calc(300 * var(--u));
   margin: 0;
@@ -176,7 +177,9 @@
 }
 
 .timeValue {
+  flex: none;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .visitList {
