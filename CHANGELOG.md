@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1] - 2026-12-20
+
+### Fixed
+- The tooltip on the "Time spent by website" donut now stays inside the popup instead of being cut off on the left
+- A hovered donut slice is no longer clipped at the edge of the chart
+- Long site names in the "Time spent by website" list are shortened with "…" so their times stay visible
+
 ## [1.2.0] - 2026-12-20
 
 ### Added

@@ -118,3 +118,6 @@
 - **Files:** wxt.config.ts, package.json, scripts/zip-sources.mjs, SOURCE_BUILD_README.md, components/SiteTrendsChart.tsx, utils/format.ts, PACKAGING.md, BUILD.md, AGENTS.md, README.md
 - **Verified:** `npm run compile`, `npm test` (165 passed); `web-ext lint` 0 errors, 5 warnings (innerHTML inside React DOM and ECharts vendor code); rebuilt from the extracted sources zip and diffed against the package; Chrome build loaded in Playwright Chromium, popup and dashboard render with no console errors.
 - **Limitations:** The 5 library innerHTML warnings remain. Firefox does not report a "locked" idle state, so a locked screen counts as idle there.
+
+## 2026-12-20 03:15 +06 — Fix clipping in the Time spent by website card (1.2.1)
+- **What:** Donut tooltip placed by `placeTooltip` (`utils/chart-tooltip.ts`) beside the pointer, flipped and clamped to the window, since ECharts' default only knew the 92px chart box and always opened left. Donut canvas padded by a few pixels so the hover scale isn't clipped. Legend list gets `min-width: 0` and the value `flex: none` so long names truncate (popup and dashboard). PR #17, released as 1.2.1.
