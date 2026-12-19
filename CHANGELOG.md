@@ -1,10 +1,16 @@
 # Changelog
 
-## [1.2.0] - 2026-12-13
+## [1.2.0] - 2026-12-20
 
 ### Added
 - Idle time: while you are idle on a site, the time is now logged as idle time for that site instead of being dropped
 - Total time (including idle) alongside interaction time in the popup's trend chart, the dashboard's sidebar and summary cards, and the Graph page's website table
+
+### Changed
+- Firefox now requires version 140 or newer (Firefox for Android 142 or newer), so the add-on can declare that it collects no data, as Firefox Add-ons requires
+
+### Fixed
+- Site names in chart tooltips are now escaped, so an unusual site name can no longer break the tooltip
 
 ## [1.1.0] - 2026-12-11
 
